@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WardRig : surveille la santé de ton PC</title>
+<link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="WardRig affiche les températures de ton PC, t'alerte en cas de surchauffe et te rappelle l'entretien. Gratuit, pour Windows.">
+<meta name="theme-color" content="#070a12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236fd3e2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='3'/%3E%3Cpath d='M7 13h2.5l1.5-4 2 7 1.5-3H17'/%3E%3C/svg%3E">
+<style>
+  /* Polices hébergées sur le site (licence SIL OFL, voir fonts/) : aucune requête vers Google */
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-cyrillic-ext-500-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-vietnamese-500-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-cyrillic-ext-700-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-vietnamese-700-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  :root {
+    --ink: #070a12;
+    --deep: #0e1626;
+    --line: rgba(160, 190, 230, .12);
+    --text: #e6e9ef;
+    --muted: #8a93a3;
+    --cool: #6fd3e2;
+    --warm: #f2b14a;
+    --hot: #ff6b4a;
+    --display: "Unbounded", "Segoe UI", sans-serif;
+    --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--text); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--cool); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; position: relative; }
+
+  /* ---------- Hero : image thermique ---------- */
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+  #heat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; filter: blur(12px) saturate(1.15); transform: scale(1.06); }
+  .traces { position: absolute; inset: 0; z-index: -2; opacity: .5; mix-blend-mode: overlay; pointer-events: none; }
+  [dir="rtl"] .hero::after { transform: scaleX(-1); }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(7,10,18,.9) 0%, rgba(7,10,18,.5) 40%, rgba(7,10,18,0) 70%),
+                linear-gradient(0deg, var(--ink) 0%, transparent 22%); }
+
+  .topbar { position: relative; z-index: 2; background: #141c2e; border-bottom: 1px solid rgba(160, 190, 230, .18);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 17px var(--display); letter-spacing: -.01em; text-decoration: none; }
+  .logo { width: 26px; height: 26px; fill: none; stroke: var(--cool); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  nav a { color: var(--muted); text-decoration: none; margin-inline-start: 26px; font-weight: 500; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  nav { display: flex; align-items: center; }
+  .langsel { position: relative; margin-inline-start: 26px; }
+  #langBtn { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--text);
+             font: 500 15px var(--body); padding: 7px 13px; border-radius: 8px; cursor: pointer; }
+  #langBtn:hover, #langBtn[aria-expanded="true"] { background: rgba(255,255,255,.1); }
+  #langBtn svg { width: 17px; height: 17px; fill: none; stroke: var(--cool); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #langList { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 20; list-style: none; margin: 0; padding: 6px; width: 220px;
+              max-height: min(70vh, 520px); overflow-y: auto; background: #141c2e; border: 1px solid rgba(160,190,230,.2); border-radius: 12px;
+              box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); }
+  #langList[hidden] { display: none; }
+  #langList li { padding: 9px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+  #langList li:hover, #langList li:focus { background: rgba(255,255,255,.07); outline: none; }
+  #langList li[aria-selected="true"] { color: var(--cool); font-weight: 600; }
+  #langList li[aria-selected="true"]::after { content: "✓"; }
+
+  .hero-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 40px 0 96px; }
+  h1 { font: 700 clamp(36px, 5.4vw, 66px)/1.04 var(--display); letter-spacing: -.035em; margin: 0 0 22px; max-width: 12ch; }
+  .lead { color: #b7bfcc; font-size: 18.5px; max-width: 46ch; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--cool); color: #06141a; font-weight: 600; font-size: 16px;
+         padding: 14px 22px; border-radius: 10px; text-decoration: none; box-shadow: 0 10px 40px -10px rgba(111,211,226,.6); transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 14px 46px -10px rgba(111,211,226,.8); }
+  .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .small { color: var(--muted); font-size: 14px; }
+
+  /* Mini fenêtre WardRig : mêmes couleurs, polices et cartes que l'application */
+  .app { --a-bg: #0b0c0e; --a-side: #0f1012; --a-panel: #131417; --a-panel2: #17191d; --a-line: #1f2125; --a-text: #d9dbe0; --a-muted: #7d828c; --a-faint: #4b4f57;
+         --a-ok: #82d39a; --a-warm: #e3b25c; --a-hot: #ec6b5f; --a-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+         justify-self: end; width: min(600px, 100%); display: grid; grid-template-columns: 142px 1fr; border: 1px solid var(--a-line); border-radius: 12px;
+         overflow: hidden; background: rgba(11, 12, 14, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+         box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); font: 12px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--a-text); }
+  .app-side { background: rgba(15,16,18,.8); border-inline-end: 1px solid var(--a-line); padding: 14px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .app-brand { display: flex; gap: 8px; align-items: center; padding: 0 6px 14px; }
+  .app-brand svg { width: 22px; height: 22px; fill: none; stroke: var(--cool); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .app-brand b { display: block; font-size: 12.5px; font-weight: 600; }
+  .app-brand small { display: flex; align-items: center; gap: 5px; color: var(--a-ok); font-size: 10px; white-space: nowrap; }
+  .app-brand small i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .app .nav { padding: 6px 8px; border-radius: 6px; color: var(--a-muted); }
+  .app .nav.on { background: #1a1c20; color: var(--a-text); }
+  .app-main { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .app-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .app-top b { font-size: 15px; font-weight: 600; }
+  .app-top span { color: var(--a-muted); font-size: 11px; }
+  .app-top .demo-badge { color: #ffd59a; background: rgba(242,177,74,.14); border: 1px solid rgba(242,177,74,.4); border-radius: 999px; padding: 1px 9px; font-weight: 600; }
+  .app-wrap { margin: 0; justify-self: end; width: min(600px, 100%); }
+  .app-wrap .app { width: 100%; }
+  .app-wrap figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
+  .app .part { background: var(--a-panel); border: 1px solid var(--a-line); border-radius: 8px; overflow: hidden; }
+  .app .part header { display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; background: var(--a-panel2); border-bottom: 1px solid var(--a-line); min-width: 0; }
+  .app .kind { font-size: 9.5px; color: var(--cool); letter-spacing: .6px; text-transform: uppercase; flex: none; }
+  .app h3 { margin: 0; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .r { display: grid; grid-template-columns: minmax(0, 1fr) 54px 50px; gap: 10px; align-items: center; padding: 4px 10px; }
+  .app .r + .r { border-top: 1px solid #191b1f; }
+  .app .n { color: var(--a-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .n i { font-style: normal; color: var(--a-faint); font-size: 9.5px; margin-inline-end: 6px; }
+  .app .sp { width: 54px; height: 16px; }
+  .app .sp polyline { fill: none; stroke: var(--cool); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .app .v { text-align: end; font-family: var(--a-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .app .v small { color: var(--a-faint); font-size: 10px; margin-inline-start: 2px; }
+  .app .v b { font-weight: 400; }
+  .app .v.warm b { color: var(--a-warm); } .app .v.hot b { color: var(--a-hot); } .app .v.ok b { color: var(--a-ok); }
+  .app .r.warm .sp polyline { stroke: var(--a-warm); } .app .r.hot .sp polyline { stroke: var(--a-hot); }
+
+  /* ---------- Fonctions ---------- */
+  .features { padding: 110px 0 40px; }
+  .features h2, .download h2 { font: 700 clamp(26px, 3.2vw, 38px)/1.1 var(--display); letter-spacing: -.03em; margin: 0 0 48px; max-width: 18ch; }
+  .rows { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
+  .row { padding: 30px 30px 34px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 46px 1fr; gap: 4px 18px; }
+  .row:nth-child(odd) { border-inline-end: 1px solid var(--line); }
+  .row:nth-child(even) { padding-inline-start: 30px; }
+  .row svg { grid-row: span 2; width: 30px; height: 30px; fill: none; stroke: var(--cool); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+  .row h3 { margin: 0; font-size: 19px; font-weight: 600; }
+  .row p { margin: 0; color: var(--muted); max-width: 40ch; }
+
+  /* ---------- Téléchargement ---------- */
+  .download { padding: 100px 0 120px; }
+  .dl { position: relative; border-radius: 22px; padding: 48px; overflow: hidden; border: 1px solid var(--line);
+        background: radial-gradient(520px 300px at 100% 0%, rgba(242,177,74,.16), transparent 70%),
+                    radial-gradient(600px 360px at 0% 100%, rgba(111,211,226,.16), transparent 70%), var(--deep);
+        display: block; }
+  .dl h2 { margin: 0 0 16px; max-width: 20ch; }
+  .dl > * { position: relative; }
+  .shield { position: absolute !important; inset-inline-end: 56px; top: 50%; transform: translateY(-50%); width: 210px; height: 210px; fill: none;
+            stroke: var(--cool); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; opacity: .55; filter: drop-shadow(0 0 24px rgba(111,211,226,.45)); }
+  @media (max-width: 980px) { .shield { display: none; } }
+  .pitch { color: #b7bfcc; font-size: 17px; margin: 0 0 26px; max-width: 58ch; }
+  .perks { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .perks li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); font-weight: 500; font-size: 14.5px; }
+  .perks li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cool); box-shadow: 0 0 10px var(--cool); }
+  .steps { list-style: none; counter-reset: s; padding: 0; margin: 44px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 40px; }
+  .steps li { counter-increment: s; color: var(--muted); font-size: 15px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .steps li::before { content: counter(s); display: block; font: 700 15px var(--display); color: var(--text); margin-bottom: 6px; }
+  .steps b { color: var(--text); font-weight: 600; }
+
+  /* Bande rouge sous l'en-tête : nombre de téléchargements, centré */
+  .dlbar { position: relative; background: linear-gradient(90deg, #c8231b, #e8402c 50%, #c8231b); color: #fff; text-align: center;
+           padding: 9px 20px; font-size: 15px; box-shadow: 0 8px 30px -12px rgba(232,64,44,.8); }
+  .dlbar[hidden] { display: none; }
+  .dlbar b { font: 700 17px var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+  /* Communauté Discord */
+  .community { padding: 64px 0 0; scroll-margin-top: 24px; }
+  .comm { display: grid; grid-template-columns: auto 1fr auto; gap: 30px; align-items: center; padding: 40px 44px; border-radius: 22px;
+          border: 1px solid rgba(140, 150, 255, .45); background: linear-gradient(110deg, #3b44b8, #2a2f86 45%, #161a45);
+          box-shadow: 0 30px 80px -30px rgba(88,101,242,.75); }
+  .comm > svg { width: 64px; height: 64px; fill: none; stroke: #a9b1ff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .comm h2 { font: 700 clamp(24px, 3vw, 34px)/1.12 var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
+  .comm p { margin: 0; color: #d6d9ff; font-size: 17px; max-width: 54ch; }
+  .comm .btn.discord { background: #fff; color: #3b44b8; font-size: 17px; padding: 16px 26px; }
+  .discord-link { display: inline-flex; align-items: center; gap: 7px; background: #5865f2; color: #fff !important; padding: 7px 14px; border-radius: 8px; font-weight: 600; }
+  .discord-link:hover { background: #6b77ff; }
+  .discord-link svg, .btn.discord svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.discord { background: #5865f2; color: #fff; box-shadow: 0 10px 40px -10px rgba(88,101,242,.7); white-space: nowrap; }
+  .btn.discord:hover { box-shadow: 0 14px 46px -10px rgba(88,101,242,.9); }
+  .foot-discord { margin-inline-start: 18px; color: var(--muted); }
+  .foot-discord:hover { color: var(--text); }
+  [data-discord][hidden] { display: none !important; }
+  @media (max-width: 760px) { .comm { grid-template-columns: 1fr; padding: 26px 22px; } }
+  .foot-link { background: none; border: 0; padding: 0; margin-inline-start: 18px; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .foot-link:hover { color: var(--text); }
+  dialog.sheet { width: min(640px, calc(100% - 32px)); max-height: min(86vh, 760px); overflow: auto; padding: 32px 34px; border-radius: 18px;
+             background: #111827; color: var(--text); border: 1px solid rgba(160,190,230,.2); box-shadow: 0 40px 100px -30px rgba(0,0,0,.9); }
+  dialog.sheet::backdrop { background: rgba(4, 6, 12, .72); backdrop-filter: blur(4px); }
+  dialog.sheet h2 { font: 700 26px/1.15 var(--display); letter-spacing: -.02em; margin: 0 0 8px; }
+  dialog.sheet .pv-intro { color: var(--cool); margin: 0 0 18px; }
+  dialog.sheet h3 { font-size: 16px; margin: 20px 0 4px; }
+  dialog.sheet p { color: #b7bfcc; margin: 0; font-size: 15px; }
+  dialog.sheet form { margin-top: 26px; display: flex; justify-content: flex-end; }
+  dialog.sheet .btn { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+  dialog.sheet a { color: var(--cool); }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 26px 0 40px; display: flex; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .hero-body { grid-template-columns: 1fr; padding-bottom: 64px; }
+    .app-wrap { justify-self: stretch; }
+    .app { justify-self: stretch; grid-template-columns: 1fr; }
+    .app-side { display: none; }
+    .hero::after { background: linear-gradient(180deg, rgba(7,10,18,.55), rgba(7,10,18,.85) 60%, var(--ink)); }
+    .rows { grid-template-columns: 1fr; }
+    .row, .row:nth-child(odd), .row:nth-child(even) { padding-inline-start: 0; border-inline-end: 0; }
+    .dl { grid-template-columns: 1fr; padding: 32px 26px; }
+    .steps { grid-template-columns: 1fr; gap: 18px; }
+    nav > a:not([data-discord-nav]) { display: none; }
+    .langsel { margin-inline-start: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .bar i, .reading b { transition: none; } }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <canvas id="heat" aria-hidden="true"></canvas>
+  <svg class="traces" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1600 900">
+    <defs>
+      <pattern id="pcb" width="160" height="160" patternUnits="userSpaceOnUse">
+        <path d="M0 40h50l20 20h90M0 120h30l20-20h60l20 20h30M40 0v30l20 20v110M120 0v60l-20 20v80" fill="none" stroke="#9fd8ff" stroke-width="1.2"/>
+        <circle cx="50" cy="40" r="3" fill="#9fd8ff"/><circle cx="110" cy="100" r="3" fill="#9fd8ff"/><circle cx="60" cy="50" r="2" fill="#9fd8ff"/>
+      </pattern>
+    </defs>
+    <rect width="1600" height="900" fill="url(#pcb)"/>
+  </svg>
+
+  <div class="topbar">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M7 13h2.5l1.5-4 2 7 1.5-3H17"/></svg>
+        WardRig
+      </a>
+      <nav><a href="#communaute" data-discord-nav hidden>Discord</a><a href="#fonctions" data-i18n="feat">Fonctions</a><a href="#telecharger" data-i18n="inst">Installation</a><div class="langsel">
+        <button type="button" id="langBtn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span data-i18n="lang">Langue</span></button>
+        <ul id="langList" role="listbox" hidden></ul>
+      </div></nav>
+    </header>
+  </div>
+  </div>
+  <div class="dlbar" id="dlbar" hidden><span id="dlbarT"></span></div>
+  <div class="wrap" style="width:100%;display:flex;flex-direction:column;flex:1">
+
+    <div class="hero-body">
+      <div>
+        <h1 data-i18n="h1">Vois ton PC chauffer avant qu'il ne souffre.</h1>
+        <p class="lead" data-i18n="lead">WardRig lit les capteurs de ton processeur, de ta carte graphique et de tes disques, et te prévient dès que quelque chose chauffe trop. Il travaille en arrière-plan, et tu peux le fermer à tout moment depuis les icônes cachées de la barre des tâches.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/cypherlx/wardrig/releases/latest/download/WardRig-Setup.exe">
+            <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            <span data-i18n="cta">Télécharger gratuitement WardRig</span>
+          </a>
+        </div>
+      </div>
+
+      <figure class="app-wrap"><div class="app" aria-label="Aperçu de l'application WardRig (données d'exemple)">
+        <div class="app-side">
+          <div class="app-brand">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M7 13h2.5l1.5-4 2 7 1.5-3H17"/></svg>
+            <div><b>WardRig</b><small><i></i><span data-i18n="a:Tout fonctionne">Tout fonctionne</span></small></div>
+          </div>
+          <span class="nav on" data-i18n="a:Vue d'ensemble">Vue d'ensemble</span><span class="nav" data-i18n="a:Historique">Historique</span><span class="nav" data-i18n="a:Alertes">Alertes</span><span class="nav" data-i18n="a:Santé">Santé</span><span class="nav" data-i18n="a:Entretien">Entretien</span>
+        </div>
+        <div class="app-main">
+          <div class="app-top"><b data-i18n="a:Vue d'ensemble">Vue d'ensemble</b></div>
+          <section class="part">
+            <header><span class="kind" data-i18n="a:Processeur">Processeur</span><h3>AMD Ryzen 7 7800X3D</h3></header>
+            <div class="r" data-k="0" data-min="34" data-span="52" data-unit="°C"><span class="n"><i data-i18n="a:TEMP">TEMP</i>Core</span><svg class="sp" viewBox="0 0 100 20" preserveAspectRatio="none"><polyline/></svg><span class="v"><b>--</b><small>°C</small></span></div>
+            <div class="r" data-k="0" data-min="4" data-span="70" data-unit="%"><span class="n"><i data-i18n="a:CHARGE">CHARGE</i>CPU Total</span><svg class="sp" viewBox="0 0 100 20" preserveAspectRatio="none"><polyline/></svg><span class="v"><b>--</b><small>%</small></span></div>
+          </section>
+          <section class="part">
+            <header><span class="kind" data-i18n="a:Carte graphique">Carte graphique</span><h3>NVIDIA GeForce RTX 4070</h3></header>
+            <div class="r" data-k="1" data-min="32" data-span="48" data-unit="°C"><span class="n"><i data-i18n="a:TEMP">TEMP</i>GPU Core</span><svg class="sp" viewBox="0 0 100 20" preserveAspectRatio="none"><polyline/></svg><span class="v"><b>--</b><small>°C</small></span></div>
+            <div class="r" data-k="1" data-min="2" data-span="96" data-unit="%"><span class="n"><i data-i18n="a:CHARGE">CHARGE</i>GPU Core</span><svg class="sp" viewBox="0 0 100 20" preserveAspectRatio="none"><polyline/></svg><span class="v"><b>--</b><small>%</small></span></div>
+          </section>
+          <section class="part">
+            <header><span class="kind" data-i18n="a:Stockage">Stockage</span><h3>Samsung SSD 990 PRO</h3></header>
+            <div class="r" data-k="3" data-min="30" data-span="22" data-unit="°C"><span class="n"><i data-i18n="a:TEMP">TEMP</i>Temperature</span><svg class="sp" viewBox="0 0 100 20" preserveAspectRatio="none"><polyline/></svg><span class="v"><b>--</b><small>°C</small></span></div>
+          </section>
+        </div>
+      </div>
+        <figcaption data-i18n="democap">Aperçu de l'application. Les valeurs sont des exemples, pas celles de ton PC.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="community" id="communaute" data-discord hidden>
+  <div class="wrap">
+    <div class="comm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1.1-4.2A7.5 7.5 0 1 1 20 12.5Z"/><path d="M9 12h.01M12.5 12h.01M16 12h.01"/></svg>
+      <div>
+        <h2 data-i18n="ch2">Rejoins la communauté WardRig</h2>
+        <p data-i18n="cp">Pose tes questions, signale un bug, propose des idées et suis les nouveautés avant tout le monde.</p>
+      </div>
+      <a class="btn discord" data-discord><span data-i18n="cbtn">Rejoindre le Discord</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="fonctions">
+  <div class="wrap">
+    <h2 data-i18n="fh2">Tout ce qu'il faut pour garder ton PC en forme.</h2>
+    <div class="rows">
+      <div class="row">
+        <svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 17.5V11"/></svg>
+        <h3 data-i18n="f1t">Températures en direct</h3>
+        <p data-i18n="f1d">Processeur, carte graphique, carte mère et disques, avec l'historique des dernières heures.</p>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        <h3 data-i18n="f2t">Alertes de surchauffe</h3>
+        <p data-i18n="f2d">Une notification Windows dès qu'un composant dépasse ton seuil, même la fenêtre fermée.</p>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg>
+        <h3 data-i18n="f3t">Rappels d'entretien</h3>
+        <p data-i18n="f3d">Pâte thermique, dépoussiérage, fin de garantie : WardRig te dit quand y penser.</p>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.4 1.3 1.4 2.7 2.5 2.7Z"/></svg>
+        <h3 data-i18n="f4t">Test de chauffe</h3>
+        <p data-i18n="f4d">Pousse ton PC à fond quelques minutes pour vérifier que le refroidissement tient.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="download" id="telecharger">
+  <div class="wrap">
+    <div class="dl">
+      <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8.5v5.2"/><circle cx="12" cy="15.6" r="1.6"/></svg>
+      <h2 data-i18n="ih2">Installe WardRig et protège ton PC des surchauffes.</h2>
+      <p class="pitch" data-i18n="ip">Une pâte thermique sèche, un ventilateur encrassé ou un jeu trop gourmand suffisent pour faire grimper les températures sans que tu le voies. WardRig surveille tout ça à ta place et te prévient avant que ça abîme ton matériel.</p>
+      <ul class="perks">
+        <li data-i18n="p1">Gratuit, sans compte</li>
+        <li data-i18n="p2">Pour Windows 10 et 11</li>
+        <li data-i18n="p3">Disponible en 15 langues</li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li data-i18n-html="s1">Lance <b>WardRig-Setup.exe</b> une fois téléchargé.</li>
+      <li data-i18n-html="ss">Si Windows affiche « Windows a protégé votre ordinateur », clique sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>. Ce message apparaît parce que WardRig n'est pas encore signé numériquement.</li>
+      <li data-i18n-html="s2">Laisse cochée l'installation du <b>pilote de capteurs</b> : il permet de lire la température du processeur.</li>
+      <li data-i18n-html="s3">Déjà installé ? L'installateur <b>met WardRig à jour</b> et garde tes données.</li>
+    </ol>
+  </div>
+</section>
+
+<div class="wrap"><footer><span>© <span id="year"></span> WardRig<button type="button" class="foot-link" id="lgOpen" data-i18n="lgl">Mentions légales</button><button type="button" class="foot-link" id="pvOpen" data-i18n="pvl">Confidentialité</button></span><span data-i18n="foot">Aucun compte, tes données restent sur ton PC.</span></footer></div>
+
+<dialog id="legal" class="sheet" aria-labelledby="lgTitle">
+  <h2 id="lgTitle" data-i18n="lgl">Mentions légales</h2>
+  <h3 data-i18n="l1h">Éditeur</h3><p data-i18n="l1b">Ce site est édité à titre non professionnel par une personne physique qui préserve son anonymat, comme le permet l'article 1-1 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique. Ses informations d'identification ont été communiquées à l'hébergeur.</p>
+  <h3 data-i18n="l2h">Hébergeur</h3>
+  <p>GitHub, Inc. (GitHub Pages)<br>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, <span data-i18n="usa">États-Unis</span><br>+1 877 448 4820<br><a href="https://pages.github.com" target="_blank" rel="noopener">pages.github.com</a></p>
+  <h3 data-i18n="p4h">Contact</h3><p data-i18n="p4b">Pour toute question sur tes données, écris-nous sur le serveur Discord de WardRig.</p>
+  <h3 data-i18n="l3h">Logiciels et licences</h3><p data-i18n="l3b">WardRig et ce site sont gratuits. WardRig utilise des logiciels libres, dont LibreHardwareMonitor (licence MPL 2.0) ; leurs licences sont fournies avec l'application. Les polices du site, Unbounded et Figtree, sont sous licence SIL Open Font License.</p>
+  <h3 data-i18n="l4h">Responsabilité</h3><p data-i18n="l4b">WardRig est fourni tel quel. Les valeurs affichées proviennent des capteurs de ton matériel et peuvent être imprécises ou absentes selon les modèles. WardRig ne remplace pas les protections intégrées à ton PC.</p>
+  <form method="dialog"><button class="btn" data-i18n="pvc">Fermer</button></form>
+</dialog>
+
+<dialog id="privacy" class="sheet" aria-labelledby="pvTitle">
+  <h2 id="pvTitle" data-i18n="pvt">Confidentialité</h2>
+  <p class="pv-intro" data-i18n="pvi">WardRig est conçu pour que tes données restent chez toi.</p>
+  <h3 data-i18n="p1h">L'application</h3><p data-i18n="p1b">Pas de compte, pas de publicité, pas de statistiques d'utilisation. Les températures, l'historique, les réglages et ton image de fond sont enregistrés uniquement sur ton PC, dans le dossier %AppData%\WardRig. Pour tout effacer, désinstalle WardRig puis supprime ce dossier.</p>
+  <h3 data-i18n="p2h">Connexions à Internet</h3><p data-i18n="p2b">L'application se connecte seulement pour vérifier s'il existe une nouvelle version (sur ce site) et, si tu le demandes, pour télécharger le pilote de capteurs PawnIO depuis GitHub. Aucune donnée de ton PC n'est envoyée. Comme pour toute connexion, l'hébergeur voit ton adresse IP.</p>
+  <h3 data-i18n="p3h">Ce site</h3><p data-i18n="p3b">Ce site est hébergé par GitHub Pages, qui enregistre des données techniques comme ton adresse IP (voir la déclaration de confidentialité de GitHub). Le nombre d'utilisateurs est demandé à GitHub. Ton choix de langue est mémorisé dans ton navigateur. Pas de cookies, pas de traceurs publicitaires.</p>
+  <h3 data-i18n="p4h">Contact</h3><p data-i18n="p4b">Pour toute question sur tes données, écris-nous sur le serveur Discord de WardRig.</p>
+  <form method="dialog"><button class="btn" data-i18n="pvc">Fermer</button></form>
+</dialog>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("pvOpen").addEventListener("click", () => document.getElementById("privacy").showModal());
+document.getElementById("lgOpen").addEventListener("click", () => document.getElementById("legal").showModal());
+
+/* ---------- Langues du site (les mêmes que dans l'application) ---------- */
+const LANGS = [
+  ["ar", "العربية", "rtl", "ar-u-nu-latn"], ["de", "Deutsch", "ltr", "de-DE"], ["en", "English", "ltr", "en-GB"],
+  ["es", "Español (España)", "ltr", "es-ES"], ["es-MX", "Español (México)", "ltr", "es-MX"], ["fr", "Français", "ltr", "fr-FR"],
+  ["it", "Italiano", "ltr", "it-IT"], ["ja", "日本語", "ltr", "ja-JP"], ["ko", "한국어", "ltr", "ko-KR"], ["pl", "Polski", "ltr", "pl-PL"],
+  ["pt-BR", "Português (Brasil)", "ltr", "pt-BR"], ["ru", "Русский", "ltr", "ru-RU"], ["tr", "Türkçe", "ltr", "tr-TR"],
+  ["zh-CN", "简体中文", "ltr", "zh-CN"], ["zh-TW", "繁體中文", "ltr", "zh-TW"],
+].sort((x, y) => x[1].localeCompare(y[1], "en", { sensitivity: "base" }));
+const I18N = {"fr":{"feat":"Fonctions","inst":"Installation","lang":"Langue","users":"{0} utilisateurs utilisent WardRig","h1":"Vois ton PC chauffer avant qu'il ne souffre.","lead":"WardRig lit les capteurs de ton processeur, de ta carte graphique et de tes disques, et te prévient dès que quelque chose chauffe trop. Il travaille en arrière-plan, et tu peux le fermer à tout moment depuis les icônes cachées de la barre des tâches.","cta":"Télécharger gratuitement WardRig","live":"En direct","fh2":"Tout ce qu'il faut pour garder ton PC en forme.","f1t":"Températures en direct","f1d":"Processeur, carte graphique, carte mère et disques, avec l'historique des dernières heures.","f2t":"Alertes de surchauffe","f2d":"Une notification Windows dès qu'un composant dépasse ton seuil, même la fenêtre fermée.","f3t":"Rappels d'entretien","f3d":"Pâte thermique, dépoussiérage, fin de garantie : WardRig te dit quand y penser.","f4t":"Test de chauffe","f4d":"Pousse ton PC à fond quelques minutes pour vérifier que le refroidissement tient.","ch2":"Rejoins la communauté WardRig","cp":"Pose tes questions, signale un bug, propose des idées et suis les nouveautés avant tout le monde.","cbtn":"Rejoindre le Discord","ih2":"Installe WardRig et protège ton PC des surchauffes.","ip":"Une pâte thermique sèche, un ventilateur encrassé ou un jeu trop gourmand suffisent pour faire grimper les températures sans que tu le voies. WardRig surveille tout ça à ta place et te prévient avant que ça abîme ton matériel.","p1":"Gratuit, sans compte","p2":"Pour Windows 10 et 11","p3":"Disponible en 15 langues","s1":"Lance <b>WardRig-Setup.exe</b> une fois téléchargé.","s2":"Laisse cochée l'installation du <b>pilote de capteurs</b> : il permet de lire la température du processeur.","s3":"Déjà installé ? L'installateur <b>met WardRig à jour</b> et garde tes données.","foot":"Aucun compte, tes données restent sur ton PC.","title":"WardRig : surveille la santé de ton PC","desc":"WardRig affiche les températures de ton PC, t'alerte en cas de surchauffe et te rappelle l'entretien. Gratuit, pour Windows.","a:Tout fonctionne":"Tout fonctionne","a:Vue d'ensemble":"Vue d'ensemble","a:Historique":"Historique","a:Alertes":"Alertes","a:Santé":"Santé","a:Entretien":"Entretien","a:Processeur":"Processeur","a:Carte graphique":"Carte graphique","a:Stockage":"Stockage","a:TEMP":"TEMP","a:CHARGE":"CHARGE","demo":"Données d'exemple","democap":"Aperçu de l'application. Les valeurs sont des exemples, pas celles de ton PC.","pvl":"Confidentialité","pvt":"Confidentialité","pvi":"WardRig est conçu pour que tes données restent chez toi.","p1h":"L'application","p1b":"Pas de compte, pas de publicité, pas de statistiques d'utilisation. Les températures, l'historique, les réglages et ton image de fond sont enregistrés uniquement sur ton PC, dans le dossier %AppData%\\WardRig. Pour tout effacer, désinstalle WardRig puis supprime ce dossier.","p2h":"Connexions à Internet","p2b":"L'application se connecte seulement pour vérifier s'il existe une nouvelle version (sur ce site) et, si tu le demandes, pour télécharger le pilote de capteurs PawnIO depuis GitHub. Aucune donnée de ton PC n'est envoyée. Comme pour toute connexion, l'hébergeur voit ton adresse IP.","p3h":"Ce site","p3b":"Ce site est hébergé par GitHub Pages, qui enregistre des données techniques comme ton adresse IP (voir la déclaration de confidentialité de GitHub). Le nombre d'utilisateurs est demandé à GitHub. Ton choix de langue est mémorisé dans ton navigateur. Pas de cookies, pas de traceurs publicitaires.","p4h":"Contact","p4b":"Pour toute question sur tes données, écris-nous sur le serveur Discord de WardRig.","pvc":"Fermer","ss":"Si Windows affiche « Windows a protégé votre ordinateur », clique sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>. Ce message apparaît parce que WardRig n'est pas encore signé numériquement.","lgl":"Mentions légales","l1h":"Éditeur","l1b":"Ce site est édité à titre non professionnel par une personne physique qui préserve son anonymat, comme le permet l'article 1-1 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique. Ses informations d'identification ont été communiquées à l'hébergeur.","l2h":"Hébergeur","usa":"États-Unis","l3h":"Logiciels et licences","l3b":"WardRig et ce site sont gratuits. WardRig utilise des logiciels libres, dont LibreHardwareMonitor (licence MPL 2.0) ; leurs licences sont fournies avec l'application. Les polices du site, Unbounded et Figtree, sont sous licence SIL Open Font License.","l4h":"Responsabilité","l4b":"WardRig est fourni tel quel. Les valeurs affichées proviennent des capteurs de ton matériel et peuvent être imprécises ou absentes selon les modèles. WardRig ne remplace pas les protections intégrées à ton PC."},"en":{"feat":"Features","inst":"Installation","lang":"Language","users":"{0} people use WardRig","h1":"See your PC heat up before it suffers.","lead":"WardRig reads the sensors of your processor, graphics card and drives, and warns you as soon as something gets too hot. It works in the background, and you can close it at any time from the hidden icons in the taskbar.","cta":"Download WardRig for free","live":"Live","fh2":"Everything you need to keep your PC in shape.","f1t":"Live temperatures","f1d":"Processor, graphics card, motherboard and drives, with the history of the last few hours.","f2t":"Overheating alerts","f2d":"A Windows notification as soon as a component goes past your limit, even with the window closed.","f3t":"Maintenance reminders","f3d":"Thermal paste, dusting, end of warranty: WardRig tells you when to think about it.","f4t":"Stress test","f4d":"Push your PC to the max for a few minutes to check that the cooling holds up.","ch2":"Join the WardRig community","cp":"Ask questions, report a bug, suggest ideas and see what's new before everyone else.","cbtn":"Join the Discord","ih2":"Install WardRig and protect your PC from overheating.","ip":"Dried-out thermal paste, a dusty fan or a demanding game are enough to push temperatures up without you noticing. WardRig keeps an eye on all of it for you and warns you before it damages your hardware.","p1":"Free, no account","p2":"For Windows 10 and 11","p3":"Available in 15 languages","s1":"Run <b>WardRig-Setup.exe</b> once it has downloaded.","s2":"Keep the <b>sensor driver</b> option ticked: it lets WardRig read the processor temperature.","s3":"Already installed? The installer <b>updates WardRig</b> and keeps your data.","foot":"No account, your data stays on your PC.","title":"WardRig: keep an eye on your PC's health","desc":"WardRig shows your PC's temperatures, alerts you when it overheats and reminds you about maintenance. Free, for Windows.","a:Tout fonctionne":"Everything's working","a:Vue d'ensemble":"Overview","a:Historique":"History","a:Alertes":"Alerts","a:Santé":"Health","a:Entretien":"Maintenance","a:Processeur":"Processor","a:Carte graphique":"Graphics card","a:Stockage":"Storage","a:TEMP":"TEMP","a:CHARGE":"LOAD","a:Langue":"Language","demo":"Sample data","democap":"Preview of the app. The values are examples, not your PC's.","pvl":"Privacy","pvt":"Privacy","pvi":"WardRig is designed so your data stays with you.","p1h":"The app","p1b":"No account, no ads, no usage statistics. Temperatures, history, settings and your background image are stored only on your PC, in the %AppData%\\WardRig folder. To erase everything, uninstall WardRig and delete this folder.","p2h":"Internet connections","p2b":"The app only connects to check for a new version (on this website) and, if you ask for it, to download the PawnIO sensor driver from GitHub. No data from your PC is sent. As with any connection, the host can see your IP address.","p3h":"This website","p3b":"This website is hosted on GitHub Pages, which records technical data such as your IP address (see GitHub's privacy statement). The number of users is requested from GitHub. Your language choice is remembered in your browser. No cookies, no advertising trackers.","p4h":"Contact","p4b":"For any question about your data, write to us on the WardRig Discord server.","pvc":"Close","ss":"If Windows shows “Windows protected your PC”, click <b>More info</b>, then <b>Run anyway</b>. This message appears because WardRig is not digitally signed yet.","lgl":"Legal notice","l1h":"Publisher","l1b":"This website is published on a non-professional basis by a private individual who keeps their anonymity, as allowed by Article 1-1 of French law no. 2004-575 of 21 June 2004 (LCEN). Their identification details have been provided to the host.","l2h":"Host","usa":"United States","l3h":"Software and licences","l3b":"WardRig and this website are free. WardRig uses free software, including LibreHardwareMonitor (MPL 2.0 licence); their licences are included with the app. The website fonts, Unbounded and Figtree, are under the SIL Open Font License.","l4h":"Liability","l4b":"WardRig is provided as is. The values shown come from your hardware's sensors and may be inaccurate or missing depending on the model. WardRig does not replace the protections built into your PC."},"de":{"feat":"Funktionen","inst":"Installation","lang":"Sprache","users":"{0} Nutzer verwenden WardRig","h1":"Sieh, wie dein PC heiß wird, bevor er leidet.","lead":"WardRig liest die Sensoren von Prozessor, Grafikkarte und Laufwerken und warnt dich, sobald etwas zu heiß wird. Es arbeitet im Hintergrund, und du kannst es jederzeit über die ausgeblendeten Symbole in der Taskleiste beenden.","cta":"WardRig kostenlos herunterladen","live":"Live","fh2":"Alles, was dein PC braucht, um fit zu bleiben.","f1t":"Temperaturen live","f1d":"Prozessor, Grafikkarte, Mainboard und Laufwerke, mit dem Verlauf der letzten Stunden.","f2t":"Überhitzungswarnungen","f2d":"Eine Windows-Benachrichtigung, sobald ein Bauteil deinen Grenzwert überschreitet, auch bei geschlossenem Fenster.","f3t":"Wartungserinnerungen","f3d":"Wärmeleitpaste, Entstauben, Garantieende: WardRig sagt dir, wann es Zeit ist.","f4t":"Belastungstest","f4d":"Lass deinen PC ein paar Minuten auf Volllast laufen und prüfe, ob die Kühlung durchhält.","ch2":"Werde Teil der WardRig-Community","cp":"Stell Fragen, melde Fehler, schlag Ideen vor und erfahre Neuigkeiten vor allen anderen.","cbtn":"Discord beitreten","ih2":"Installiere WardRig und schütze deinen PC vor Überhitzung.","ip":"Eingetrocknete Wärmeleitpaste, ein verstaubter Lüfter oder ein anspruchsvolles Spiel reichen, damit die Temperaturen unbemerkt steigen. WardRig behält das für dich im Blick und warnt dich, bevor deine Hardware Schaden nimmt.","p1":"Kostenlos, ohne Konto","p2":"Für Windows 10 und 11","p3":"In 15 Sprachen verfügbar","s1":"Starte <b>WardRig-Setup.exe</b> nach dem Download.","s2":"Lass die Installation des <b>Sensortreibers</b> angehakt: Damit kann die Prozessortemperatur gelesen werden.","s3":"Schon installiert? Das Installationsprogramm <b>aktualisiert WardRig</b> und behält deine Daten.","foot":"Kein Konto, deine Daten bleiben auf deinem PC.","title":"WardRig: behalte die Gesundheit deines PCs im Blick","desc":"WardRig zeigt die Temperaturen deines PCs, warnt bei Überhitzung und erinnert dich an die Wartung. Kostenlos, für Windows.","a:Tout fonctionne":"Alles funktioniert","a:Vue d'ensemble":"Übersicht","a:Historique":"Verlauf","a:Alertes":"Warnungen","a:Santé":"Zustand","a:Entretien":"Wartung","a:Processeur":"Prozessor","a:Carte graphique":"Grafikkarte","a:Stockage":"Speicher","a:TEMP":"TEMP","a:CHARGE":"LAST","a:Langue":"Sprache","demo":"Beispieldaten","democap":"Vorschau der App. Die Werte sind Beispiele, nicht die deines PCs.","pvl":"Datenschutz","pvt":"Datenschutz","pvi":"WardRig ist so gebaut, dass deine Daten bei dir bleiben.","p1h":"Die App","p1b":"Kein Konto, keine Werbung, keine Nutzungsstatistiken. Temperaturen, Verlauf, Einstellungen und dein Hintergrundbild werden nur auf deinem PC gespeichert, im Ordner %AppData%\\WardRig. Um alles zu löschen, deinstalliere WardRig und lösche diesen Ordner.","p2h":"Internetverbindungen","p2b":"Die App verbindet sich nur, um nach einer neuen Version zu suchen (auf dieser Website) und, wenn du es möchtest, um den Sensortreiber PawnIO von GitHub herunterzuladen. Es werden keine Daten deines PCs gesendet. Wie bei jeder Verbindung sieht der Hoster deine IP-Adresse.","p3h":"Diese Website","p3b":"Diese Website wird von GitHub Pages gehostet, das technische Daten wie deine IP-Adresse speichert (siehe die Datenschutzerklärung von GitHub). Die Nutzerzahl wird bei GitHub abgefragt. Deine Sprachwahl wird in deinem Browser gespeichert. Keine Cookies, keine Werbetracker.","p4h":"Kontakt","p4b":"Bei Fragen zu deinen Daten schreib uns auf dem Discord-Server von WardRig.","pvc":"Schließen","ss":"Zeigt Windows „Der Computer wurde durch Windows geschützt“ an, klicke auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>. Die Meldung erscheint, weil WardRig noch nicht digital signiert ist.","lgl":"Impressum","l1h":"Herausgeber","l1b":"Diese Website wird nicht gewerblich von einer Privatperson herausgegeben, die anonym bleibt, wie es Artikel 1-1 des französischen Gesetzes Nr. 2004-575 vom 21. Juni 2004 (LCEN) erlaubt. Ihre Identifikationsdaten wurden dem Hoster mitgeteilt.","l2h":"Hoster","usa":"Vereinigte Staaten","l3h":"Software und Lizenzen","l3b":"WardRig und diese Website sind kostenlos. WardRig nutzt freie Software, darunter LibreHardwareMonitor (Lizenz MPL 2.0); die Lizenzen liegen der App bei. Die Schriften der Website, Unbounded und Figtree, stehen unter der SIL Open Font License.","l4h":"Haftung","l4b":"WardRig wird ohne Gewähr bereitgestellt. Die angezeigten Werte stammen von den Sensoren deiner Hardware und können je nach Modell ungenau sein oder fehlen. WardRig ersetzt nicht die eingebauten Schutzfunktionen deines PCs."},"es":{"feat":"Funciones","inst":"Instalación","lang":"Idioma","users":"{0} usuarios usan WardRig","h1":"Mira cómo se calienta tu PC antes de que sufra.","lead":"WardRig lee los sensores de tu procesador, tu tarjeta gráfica y tus discos, y te avisa en cuanto algo se calienta demasiado. Funciona en segundo plano y puedes cerrarlo cuando quieras desde los iconos ocultos de la barra de tareas.","cta":"Descargar WardRig gratis","live":"En directo","fh2":"Todo lo que necesitas para mantener tu PC en forma.","f1t":"Temperaturas en directo","f1d":"Procesador, tarjeta gráfica, placa base y discos, con el historial de las últimas horas.","f2t":"Alertas de sobrecalentamiento","f2d":"Una notificación de Windows en cuanto un componente supera tu límite, incluso con la ventana cerrada.","f3t":"Recordatorios de mantenimiento","f3d":"Pasta térmica, limpieza del polvo, fin de la garantía: WardRig te avisa cuándo toca.","f4t":"Prueba de estrés","f4d":"Lleva tu PC al máximo durante unos minutos para comprobar que la refrigeración aguanta.","ch2":"Únete a la comunidad de WardRig","cp":"Haz preguntas, informa de errores, propón ideas y descubre las novedades antes que nadie.","cbtn":"Unirse al Discord","ih2":"Instala WardRig y protege tu PC del sobrecalentamiento.","ip":"Una pasta térmica seca, un ventilador lleno de polvo o un juego exigente bastan para que las temperaturas suban sin que te des cuenta. WardRig lo vigila todo por ti y te avisa antes de que dañe tu equipo.","p1":"Gratis, sin cuenta","p2":"Para Windows 10 y 11","p3":"Disponible en 15 idiomas","s1":"Abre <b>WardRig-Setup.exe</b> cuando termine la descarga.","s2":"Deja marcada la instalación del <b>controlador de sensores</b>: permite leer la temperatura del procesador.","s3":"¿Ya lo tienes instalado? El instalador <b>actualiza WardRig</b> y conserva tus datos.","foot":"Sin cuenta, tus datos se quedan en tu PC.","title":"WardRig: vigila la salud de tu PC","desc":"WardRig muestra las temperaturas de tu PC, te avisa si se sobrecalienta y te recuerda el mantenimiento. Gratis, para Windows.","a:Tout fonctionne":"Todo funciona","a:Vue d'ensemble":"Resumen","a:Historique":"Historial","a:Alertes":"Alertas","a:Santé":"Salud","a:Entretien":"Mantenimiento","a:Processeur":"Procesador","a:Carte graphique":"Tarjeta gráfica","a:Stockage":"Almacenamiento","a:TEMP":"TEMP","a:CHARGE":"CARGA","a:Langue":"Idioma","demo":"Datos de ejemplo","democap":"Vista previa de la aplicación. Los valores son ejemplos, no los de tu PC.","pvl":"Privacidad","pvt":"Privacidad","pvi":"WardRig está pensado para que tus datos se queden contigo.","p1h":"La aplicación","p1b":"Sin cuenta, sin publicidad, sin estadísticas de uso. Las temperaturas, el historial, los ajustes y tu imagen de fondo se guardan solo en tu PC, en la carpeta %AppData%\\WardRig. Para borrarlo todo, desinstala WardRig y elimina esa carpeta.","p2h":"Conexiones a Internet","p2b":"La aplicación solo se conecta para comprobar si hay una nueva versión (en este sitio) y, si lo pides, para descargar el controlador de sensores PawnIO desde GitHub. No se envía ningún dato de tu PC. Como en cualquier conexión, el proveedor de alojamiento ve tu dirección IP.","p3h":"Este sitio","p3b":"Este sitio está alojado en GitHub Pages, que registra datos técnicos como tu dirección IP (consulta la declaración de privacidad de GitHub). El número de usuarios se consulta a GitHub. Tu idioma elegido se guarda en tu navegador. Sin cookies ni rastreadores publicitarios.","p4h":"Contacto","p4b":"Para cualquier pregunta sobre tus datos, escríbenos en el servidor de Discord de WardRig.","pvc":"Cerrar","ss":"Si Windows muestra «Windows protegió su PC», haz clic en <b>Más información</b> y luego en <b>Ejecutar de todas formas</b>. El mensaje aparece porque WardRig todavía no está firmado digitalmente.","lgl":"Aviso legal","l1h":"Editor","l1b":"Este sitio lo edita, a título no profesional, una persona física que mantiene su anonimato, tal como permite el artículo 1-1 de la ley francesa n.º 2004-575 del 21 de junio de 2004 (LCEN). Sus datos de identificación se han comunicado al proveedor de alojamiento.","l2h":"Alojamiento","usa":"Estados Unidos","l3h":"Software y licencias","l3b":"WardRig y este sitio son gratuitos. WardRig usa software libre, como LibreHardwareMonitor (licencia MPL 2.0); sus licencias se incluyen con la aplicación. Las fuentes del sitio, Unbounded y Figtree, tienen licencia SIL Open Font License.","l4h":"Responsabilidad","l4b":"WardRig se ofrece tal cual. Los valores mostrados proceden de los sensores de tu hardware y pueden ser imprecisos o faltar según el modelo. WardRig no sustituye las protecciones integradas en tu PC."},"it":{"feat":"Funzioni","inst":"Installazione","lang":"Lingua","users":"{0} utenti usano WardRig","h1":"Guarda il tuo PC scaldarsi prima che soffra.","lead":"WardRig legge i sensori di processore, scheda video e dischi, e ti avvisa appena qualcosa si scalda troppo. Lavora in background e puoi chiuderlo in qualsiasi momento dalle icone nascoste della barra delle applicazioni.","cta":"Scarica WardRig gratis","live":"In diretta","fh2":"Tutto ciò che serve per tenere in forma il tuo PC.","f1t":"Temperature in diretta","f1d":"Processore, scheda video, scheda madre e dischi, con la cronologia delle ultime ore.","f2t":"Avvisi di surriscaldamento","f2d":"Una notifica di Windows appena un componente supera la tua soglia, anche a finestra chiusa.","f3t":"Promemoria di manutenzione","f3d":"Pasta termica, pulizia dalla polvere, fine della garanzia: WardRig ti dice quando pensarci.","f4t":"Stress test","f4d":"Spingi il PC al massimo per qualche minuto e verifica che il raffreddamento regga.","ch2":"Unisciti alla community di WardRig","cp":"Fai domande, segnala bug, proponi idee e scopri le novità prima di tutti.","cbtn":"Entra nel Discord","ih2":"Installa WardRig e proteggi il tuo PC dal surriscaldamento.","ip":"Una pasta termica secca, una ventola impolverata o un gioco pesante bastano a far salire le temperature senza che te ne accorga. WardRig tiene d'occhio tutto al posto tuo e ti avvisa prima che l'hardware si rovini.","p1":"Gratis, senza account","p2":"Per Windows 10 e 11","p3":"Disponibile in 15 lingue","s1":"Avvia <b>WardRig-Setup.exe</b> dopo il download.","s2":"Lascia selezionata l'installazione del <b>driver dei sensori</b>: serve a leggere la temperatura del processore.","s3":"Già installato? Il programma di installazione <b>aggiorna WardRig</b> e conserva i tuoi dati.","foot":"Nessun account, i tuoi dati restano sul tuo PC.","title":"WardRig: tieni d'occhio la salute del tuo PC","desc":"WardRig mostra le temperature del tuo PC, ti avvisa in caso di surriscaldamento e ti ricorda la manutenzione. Gratis, per Windows.","a:Tout fonctionne":"Tutto funziona","a:Vue d'ensemble":"Panoramica","a:Historique":"Cronologia","a:Alertes":"Avvisi","a:Santé":"Salute","a:Entretien":"Manutenzione","a:Processeur":"Processore","a:Carte graphique":"Scheda video","a:Stockage":"Archiviazione","a:TEMP":"TEMP","a:CHARGE":"CARICO","a:Langue":"Lingua","demo":"Dati di esempio","democap":"Anteprima dell'app. I valori sono esempi, non quelli del tuo PC.","pvl":"Privacy","pvt":"Privacy","pvi":"WardRig è pensato perché i tuoi dati restino a casa tua.","p1h":"L'app","p1b":"Nessun account, nessuna pubblicità, nessuna statistica d'uso. Temperature, cronologia, impostazioni e immagine di sfondo sono salvate solo sul tuo PC, nella cartella %AppData%\\WardRig. Per cancellare tutto, disinstalla WardRig ed elimina questa cartella.","p2h":"Connessioni a Internet","p2b":"L'app si connette solo per verificare se esiste una nuova versione (su questo sito) e, se lo chiedi, per scaricare il driver dei sensori PawnIO da GitHub. Nessun dato del tuo PC viene inviato. Come per ogni connessione, il provider di hosting vede il tuo indirizzo IP.","p3h":"Questo sito","p3b":"Questo sito è ospitato su GitHub Pages, che registra dati tecnici come il tuo indirizzo IP (vedi l'informativa sulla privacy di GitHub). Il numero di utenti viene richiesto a GitHub. La lingua scelta viene ricordata nel tuo browser. Niente cookie, niente tracker pubblicitari.","p4h":"Contatti","p4b":"Per qualsiasi domanda sui tuoi dati, scrivici sul server Discord di WardRig.","pvc":"Chiudi","ss":"Se Windows mostra «PC protetto da Windows», fai clic su <b>Ulteriori informazioni</b> e poi su <b>Esegui comunque</b>. Il messaggio compare perché WardRig non è ancora firmato digitalmente.","lgl":"Note legali","l1h":"Editore","l1b":"Questo sito è pubblicato a titolo non professionale da una persona fisica che mantiene l'anonimato, come consentito dall'articolo 1-1 della legge francese n. 2004-575 del 21 giugno 2004 (LCEN). I suoi dati identificativi sono stati comunicati al provider di hosting.","l2h":"Hosting","usa":"Stati Uniti","l3h":"Software e licenze","l3b":"WardRig e questo sito sono gratuiti. WardRig usa software libero, tra cui LibreHardwareMonitor (licenza MPL 2.0); le relative licenze sono incluse nell'app. I caratteri del sito, Unbounded e Figtree, sono distribuiti con licenza SIL Open Font License.","l4h":"Responsabilità","l4b":"WardRig è fornito così com'è. I valori mostrati provengono dai sensori del tuo hardware e possono essere imprecisi o mancare a seconda del modello. WardRig non sostituisce le protezioni integrate nel tuo PC."},"pt-BR":{"feat":"Recursos","inst":"Instalação","lang":"Idioma","users":"{0} usuários usam o WardRig","h1":"Veja seu PC esquentar antes que ele sofra.","lead":"O WardRig lê os sensores do processador, da placa de vídeo e dos discos, e avisa assim que algo esquenta demais. Ele funciona em segundo plano, e você pode fechá-lo quando quiser pelos ícones ocultos da barra de tarefas.","cta":"Baixar o WardRig grátis","live":"Ao vivo","fh2":"Tudo o que você precisa para manter seu PC em forma.","f1t":"Temperaturas ao vivo","f1d":"Processador, placa de vídeo, placa-mãe e discos, com o histórico das últimas horas.","f2t":"Alertas de superaquecimento","f2d":"Uma notificação do Windows assim que um componente passa do seu limite, mesmo com a janela fechada.","f3t":"Lembretes de manutenção","f3d":"Pasta térmica, limpeza da poeira, fim da garantia: o WardRig avisa quando é hora.","f4t":"Teste de estresse","f4d":"Leve seu PC ao máximo por alguns minutos para verificar se o resfriamento aguenta.","ch2":"Entre na comunidade WardRig","cp":"Tire dúvidas, relate bugs, sugira ideias e veja as novidades antes de todo mundo.","cbtn":"Entrar no Discord","ih2":"Instale o WardRig e proteja seu PC do superaquecimento.","ip":"Uma pasta térmica seca, um ventilador empoeirado ou um jogo pesado bastam para as temperaturas subirem sem você perceber. O WardRig vigia tudo isso por você e avisa antes que seu hardware seja danificado.","p1":"Grátis, sem conta","p2":"Para Windows 10 e 11","p3":"Disponível em 15 idiomas","s1":"Abra o <b>WardRig-Setup.exe</b> depois do download.","s2":"Deixe marcada a instalação do <b>driver de sensores</b>: ele permite ler a temperatura do processador.","s3":"Já instalado? O instalador <b>atualiza o WardRig</b> e mantém seus dados.","foot":"Sem conta, seus dados ficam no seu PC.","title":"WardRig: cuide da saúde do seu PC","desc":"O WardRig mostra as temperaturas do seu PC, avisa quando ele superaquece e lembra da manutenção. Grátis, para Windows.","a:Tout fonctionne":"Tudo funcionando","a:Vue d'ensemble":"Visão geral","a:Historique":"Histórico","a:Alertes":"Alertas","a:Santé":"Saúde","a:Entretien":"Manutenção","a:Processeur":"Processador","a:Carte graphique":"Placa de vídeo","a:Stockage":"Armazenamento","a:TEMP":"TEMP","a:CHARGE":"USO","a:Langue":"Idioma","demo":"Dados de exemplo","democap":"Prévia do aplicativo. Os valores são exemplos, não os do seu PC.","pvl":"Privacidade","pvt":"Privacidade","pvi":"O WardRig foi feito para que seus dados fiquem com você.","p1h":"O aplicativo","p1b":"Sem conta, sem anúncios, sem estatísticas de uso. Temperaturas, histórico, configurações e sua imagem de fundo ficam salvos só no seu PC, na pasta %AppData%\\WardRig. Para apagar tudo, desinstale o WardRig e exclua essa pasta.","p2h":"Conexões com a internet","p2b":"O aplicativo só se conecta para verificar se há uma nova versão (neste site) e, se você pedir, para baixar o driver de sensores PawnIO do GitHub. Nenhum dado do seu PC é enviado. Como em qualquer conexão, o provedor de hospedagem vê seu endereço IP.","p3h":"Este site","p3b":"Este site é hospedado no GitHub Pages, que registra dados técnicos como seu endereço IP (veja a declaração de privacidade do GitHub). O número de usuários é consultado no GitHub. O idioma escolhido fica salvo no seu navegador. Sem cookies, sem rastreadores de anúncios.","p4h":"Contato","p4b":"Para qualquer dúvida sobre seus dados, fale com a gente no servidor do Discord do WardRig.","pvc":"Fechar","ss":"Se o Windows mostrar “O Windows protegeu o computador”, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. A mensagem aparece porque o WardRig ainda não tem assinatura digital.","lgl":"Aviso legal","l1h":"Editor","l1b":"Este site é publicado, sem fins profissionais, por uma pessoa física que mantém o anonimato, como permite o artigo 1-1 da lei francesa nº 2004-575 de 21 de junho de 2004 (LCEN). Seus dados de identificação foram informados ao provedor de hospedagem.","l2h":"Hospedagem","usa":"Estados Unidos","l3h":"Software e licenças","l3b":"O WardRig e este site são gratuitos. O WardRig usa software livre, incluindo o LibreHardwareMonitor (licença MPL 2.0); as licenças acompanham o aplicativo. As fontes do site, Unbounded e Figtree, estão sob a SIL Open Font License.","l4h":"Responsabilidade","l4b":"O WardRig é fornecido no estado em que se encontra. Os valores exibidos vêm dos sensores do seu hardware e podem ser imprecisos ou não aparecer, dependendo do modelo. O WardRig não substitui as proteções integradas ao seu PC."},"ru":{"feat":"Возможности","inst":"Установка","lang":"Язык","users":"WardRig пользуются {0} человек","h1":"Увидь, как греется твой ПК, пока ему не стало плохо.","lead":"WardRig считывает датчики процессора, видеокарты и дисков и предупреждает, как только что-то перегревается. Программа работает в фоне, и её можно закрыть в любой момент через скрытые значки на панели задач.","cta":"Скачать WardRig бесплатно","live":"В реальном времени","fh2":"Всё, чтобы твой ПК оставался в форме.","f1t":"Температуры в реальном времени","f1d":"Процессор, видеокарта, материнская плата и диски, с историей за последние часы.","f2t":"Оповещения о перегреве","f2d":"Уведомление Windows, как только компонент превышает заданный порог, даже при закрытом окне.","f3t":"Напоминания об обслуживании","f3d":"Термопаста, чистка от пыли, конец гарантии: WardRig подскажет, когда пора.","f4t":"Стресс-тест","f4d":"Нагрузи ПК на полную на несколько минут и проверь, справляется ли охлаждение.","ch2":"Присоединяйся к сообществу WardRig","cp":"Задавай вопросы, сообщай об ошибках, предлагай идеи и узнавай новости раньше всех.","cbtn":"Присоединиться к Discord","ih2":"Установи WardRig и защити свой ПК от перегрева.","ip":"Высохшей термопасты, пыльного вентилятора или тяжёлой игры достаточно, чтобы температура незаметно поползла вверх. WardRig следит за этим вместо тебя и предупреждает, пока железо не пострадало.","p1":"Бесплатно, без аккаунта","p2":"Для Windows 10 и 11","p3":"Доступно на 15 языках","s1":"Запусти <b>WardRig-Setup.exe</b> после загрузки.","s2":"Оставь отмеченной установку <b>драйвера датчиков</b>: он нужен, чтобы читать температуру процессора.","s3":"Уже установлено? Установщик <b>обновит WardRig</b> и сохранит твои данные.","foot":"Без аккаунта, твои данные остаются на твоём ПК.","title":"WardRig: следи за здоровьем своего ПК","desc":"WardRig показывает температуры ПК, предупреждает о перегреве и напоминает об обслуживании. Бесплатно, для Windows.","a:Tout fonctionne":"Всё работает","a:Vue d'ensemble":"Обзор","a:Historique":"История","a:Alertes":"Оповещения","a:Santé":"Здоровье","a:Entretien":"Обслуживание","a:Processeur":"Процессор","a:Carte graphique":"Видеокарта","a:Stockage":"Накопители","a:TEMP":"ТЕМП","a:CHARGE":"НАГРУЗКА","a:Langue":"Язык","demo":"Пример данных","democap":"Предпросмотр приложения. Значения приведены для примера, это не данные твоего ПК.","pvl":"Конфиденциальность","pvt":"Конфиденциальность","pvi":"WardRig сделан так, чтобы твои данные оставались у тебя.","p1h":"Приложение","p1b":"Без аккаунта, без рекламы, без статистики использования. Температуры, история, настройки и фоновое изображение хранятся только на твоём ПК, в папке %AppData%\\WardRig. Чтобы всё удалить, удали WardRig и эту папку.","p2h":"Подключения к интернету","p2b":"Приложение подключается только чтобы проверить наличие новой версии (на этом сайте) и, если ты попросишь, скачать драйвер датчиков PawnIO с GitHub. Никакие данные с твоего ПК не отправляются. Как и при любом подключении, хостинг видит твой IP-адрес.","p3h":"Этот сайт","p3b":"Сайт размещён на GitHub Pages, который записывает технические данные, например твой IP-адрес (см. заявление о конфиденциальности GitHub). Число пользователей запрашивается у GitHub. Выбранный язык запоминается в браузере. Без cookie и рекламных трекеров.","p4h":"Контакты","p4b":"С вопросами о своих данных пиши нам на Discord-сервере WardRig.","pvc":"Закрыть","ss":"Если Windows показывает «Система Windows защитила ваш компьютер», нажми <b>Подробнее</b>, затем <b>Выполнить в любом случае</b>. Сообщение появляется, потому что у WardRig пока нет цифровой подписи.","lgl":"Правовая информация","l1h":"Издатель","l1b":"Сайт ведётся в непрофессиональных целях частным лицом, которое сохраняет анонимность, как это допускает статья 1-1 французского закона № 2004-575 от 21 июня 2004 года (LCEN). Его идентификационные данные переданы хостинг-провайдеру.","l2h":"Хостинг","usa":"США","l3h":"Программы и лицензии","l3b":"WardRig и этот сайт бесплатны. WardRig использует свободное ПО, в том числе LibreHardwareMonitor (лицензия MPL 2.0); лицензии прилагаются к приложению. Шрифты сайта, Unbounded и Figtree, распространяются по лицензии SIL Open Font License.","l4h":"Ответственность","l4b":"WardRig предоставляется «как есть». Показания берутся с датчиков твоего оборудования и в зависимости от модели могут быть неточными или отсутствовать. WardRig не заменяет встроенную защиту твоего ПК."},"pl":{"feat":"Funkcje","inst":"Instalacja","lang":"Język","users":"{0} użytkowników korzysta z WardRig","h1":"Zobacz, jak twój PC się nagrzewa, zanim ucierpi.","lead":"WardRig odczytuje czujniki procesora, karty graficznej i dysków, i ostrzega, gdy tylko coś zaczyna się przegrzewać. Działa w tle, a zamknąć go możesz w każdej chwili z ukrytych ikon na pasku zadań.","cta":"Pobierz WardRig za darmo","live":"Na żywo","fh2":"Wszystko, czego potrzeba, żeby twój PC był w formie.","f1t":"Temperatury na żywo","f1d":"Procesor, karta graficzna, płyta główna i dyski, z historią z ostatnich godzin.","f2t":"Alerty o przegrzaniu","f2d":"Powiadomienie Windows, gdy tylko podzespół przekroczy twój próg, nawet przy zamkniętym oknie.","f3t":"Przypomnienia o konserwacji","f3d":"Pasta termoprzewodząca, czyszczenie z kurzu, koniec gwarancji: WardRig podpowie, kiedy o tym pomyśleć.","f4t":"Test obciążenia","f4d":"Obciąż PC na maksa przez kilka minut i sprawdź, czy chłodzenie daje radę.","ch2":"Dołącz do społeczności WardRig","cp":"Zadawaj pytania, zgłaszaj błędy, proponuj pomysły i poznawaj nowości przed innymi.","cbtn":"Dołącz do Discorda","ih2":"Zainstaluj WardRig i chroń swój PC przed przegrzaniem.","ip":"Wyschnięta pasta, zakurzony wentylator albo wymagająca gra wystarczą, by temperatury rosły niezauważenie. WardRig pilnuje tego za ciebie i ostrzega, zanim sprzęt się uszkodzi.","p1":"Za darmo, bez konta","p2":"Dla Windows 10 i 11","p3":"Dostępny w 15 językach","s1":"Uruchom <b>WardRig-Setup.exe</b> po pobraniu.","s2":"Zostaw zaznaczoną instalację <b>sterownika czujników</b>: pozwala odczytać temperaturę procesora.","s3":"Już zainstalowany? Instalator <b>zaktualizuje WardRig</b> i zachowa twoje dane.","foot":"Bez konta, twoje dane zostają na twoim PC.","title":"WardRig: dbaj o zdrowie swojego PC","desc":"WardRig pokazuje temperatury twojego PC, ostrzega przed przegrzaniem i przypomina o konserwacji. Za darmo, dla Windows.","a:Tout fonctionne":"Wszystko działa","a:Vue d'ensemble":"Przegląd","a:Historique":"Historia","a:Alertes":"Alerty","a:Santé":"Kondycja","a:Entretien":"Konserwacja","a:Processeur":"Procesor","a:Carte graphique":"Karta graficzna","a:Stockage":"Pamięć masowa","a:TEMP":"TEMP","a:CHARGE":"OBCIĄŻ.","a:Langue":"Język","demo":"Przykładowe dane","democap":"Podgląd aplikacji. Wartości są przykładowe, nie pochodzą z twojego PC.","pvl":"Prywatność","pvt":"Prywatność","pvi":"WardRig jest zbudowany tak, by twoje dane zostawały u ciebie.","p1h":"Aplikacja","p1b":"Bez konta, bez reklam, bez statystyk użycia. Temperatury, historia, ustawienia i obraz tła są zapisywane tylko na twoim PC, w folderze %AppData%\\WardRig. Aby wszystko usunąć, odinstaluj WardRig i skasuj ten folder.","p2h":"Połączenia z internetem","p2b":"Aplikacja łączy się tylko po to, by sprawdzić, czy jest nowa wersja (na tej stronie), oraz, jeśli o to poprosisz, by pobrać sterownik czujników PawnIO z GitHuba. Żadne dane z twojego PC nie są wysyłane. Jak przy każdym połączeniu, dostawca hostingu widzi twój adres IP.","p3h":"Ta strona","p3b":"Strona jest hostowana na GitHub Pages, który zapisuje dane techniczne, np. twój adres IP (zob. oświadczenie o prywatności GitHuba). Liczba użytkowników jest pobierana z GitHuba. Wybrany język jest zapamiętywany w przeglądarce. Bez plików cookie i trackerów reklamowych.","p4h":"Kontakt","p4b":"Pytania o swoje dane zadawaj nam na serwerze Discord WardRig.","pvc":"Zamknij","ss":"Jeśli Windows wyświetli „System Windows ochronił ten komputer”, kliknij <b>Więcej informacji</b>, a potem <b>Uruchom mimo to</b>. Komunikat pojawia się, bo WardRig nie ma jeszcze podpisu cyfrowego.","lgl":"Nota prawna","l1h":"Wydawca","l1b":"Strona jest prowadzona niezawodowo przez osobę fizyczną, która zachowuje anonimowość, na co pozwala art. 1-1 francuskiej ustawy nr 2004-575 z 21 czerwca 2004 r. (LCEN). Jej dane identyfikacyjne zostały przekazane dostawcy hostingu.","l2h":"Hosting","usa":"Stany Zjednoczone","l3h":"Oprogramowanie i licencje","l3b":"WardRig i ta strona są bezpłatne. WardRig korzysta z wolnego oprogramowania, m.in. LibreHardwareMonitor (licencja MPL 2.0); licencje są dołączone do aplikacji. Czcionki strony, Unbounded i Figtree, są objęte licencją SIL Open Font License.","l4h":"Odpowiedzialność","l4b":"WardRig jest udostępniany w obecnej postaci. Wyświetlane wartości pochodzą z czujników twojego sprzętu i zależnie od modelu mogą być niedokładne lub niedostępne. WardRig nie zastępuje zabezpieczeń wbudowanych w twój PC."},"tr":{"feat":"Özellikler","inst":"Kurulum","lang":"Dil","users":"{0} kullanıcı WardRig kullanıyor","h1":"Bilgisayarın zarar görmeden ısındığını gör.","lead":"WardRig işlemcinin, ekran kartının ve disklerin sensörlerini okur ve bir şey fazla ısındığı anda seni uyarır. Arka planda çalışır; görev çubuğundaki gizli simgelerden istediğin zaman kapatabilirsin.","cta":"WardRig'i ücretsiz indir","live":"Canlı","fh2":"Bilgisayarını formda tutmak için gereken her şey.","f1t":"Canlı sıcaklıklar","f1d":"İşlemci, ekran kartı, anakart ve diskler; son saatlerin geçmişiyle birlikte.","f2t":"Aşırı ısınma uyarıları","f2d":"Bir bileşen sınırını aştığı anda Windows bildirimi, pencere kapalıyken bile.","f3t":"Bakım hatırlatıcıları","f3d":"Termal macun, toz temizliği, garanti bitişi: WardRig ne zaman ilgilenmen gerektiğini söyler.","f4t":"Stres testi","f4d":"Soğutmanın dayanıp dayanmadığını görmek için bilgisayarını birkaç dakika tam yükte çalıştır.","ch2":"WardRig topluluğuna katıl","cp":"Soru sor, hata bildir, fikir öner ve yenilikleri herkesten önce öğren.","cbtn":"Discord'a katıl","ih2":"WardRig'i kur, bilgisayarını aşırı ısınmaya karşı koru.","ip":"Kurumuş bir termal macun, tozlu bir fan ya da ağır bir oyun, sıcaklıkların fark etmeden yükselmesine yeter. WardRig bunları senin yerine izler ve donanımın zarar görmeden seni uyarır.","p1":"Ücretsiz, hesap gerekmez","p2":"Windows 10 ve 11 için","p3":"15 dilde","s1":"İndirme bitince <b>WardRig-Setup.exe</b> dosyasını çalıştır.","s2":"<b>Sensör sürücüsü</b> kurulumunu işaretli bırak: işlemci sıcaklığını okumayı sağlar.","s3":"Zaten kurulu mu? Kurulum programı <b>WardRig'i günceller</b> ve verilerini korur.","foot":"Hesap yok, verilerin bilgisayarında kalır.","title":"WardRig: bilgisayarının sağlığını takip et","desc":"WardRig bilgisayarının sıcaklıklarını gösterir, aşırı ısınmada uyarır ve bakımı hatırlatır. Ücretsiz, Windows için.","a:Tout fonctionne":"Her şey çalışıyor","a:Vue d'ensemble":"Genel bakış","a:Historique":"Geçmiş","a:Alertes":"Uyarılar","a:Santé":"Sağlık","a:Entretien":"Bakım","a:Processeur":"İşlemci","a:Carte graphique":"Ekran kartı","a:Stockage":"Depolama","a:TEMP":"SICAKLIK","a:CHARGE":"YÜK","a:Langue":"Dil","demo":"Örnek veriler","democap":"Uygulamanın önizlemesi. Değerler örnektir, bilgisayarına ait değildir.","pvl":"Gizlilik","pvt":"Gizlilik","pvi":"WardRig, verilerin sende kalsın diye tasarlandı.","p1h":"Uygulama","p1b":"Hesap yok, reklam yok, kullanım istatistiği yok. Sıcaklıklar, geçmiş, ayarlar ve arka plan resmin yalnızca bilgisayarında, %AppData%\\WardRig klasöründe saklanır. Her şeyi silmek için WardRig'i kaldırıp bu klasörü sil.","p2h":"İnternet bağlantıları","p2b":"Uygulama yalnızca yeni sürüm olup olmadığını kontrol etmek (bu sitede) ve istersen PawnIO sensör sürücüsünü GitHub'dan indirmek için bağlanır. Bilgisayarından hiçbir veri gönderilmez. Her bağlantıda olduğu gibi, barındırma hizmeti IP adresini görür.","p3h":"Bu site","p3b":"Bu site GitHub Pages'te barındırılır; GitHub IP adresin gibi teknik verileri kaydeder (GitHub gizlilik bildirimine bak). Kullanıcı sayısı GitHub'dan alınır. Dil seçimin tarayıcında hatırlanır. Çerez yok, reklam izleyicisi yok.","p4h":"İletişim","p4b":"Verilerinle ilgili soruların için WardRig Discord sunucusunda bize yaz.","pvc":"Kapat","ss":"Windows “Windows bilgisayarınızı korudu” mesajını gösterirse <b>Daha fazla bilgi</b>'ye, ardından <b>Yine de çalıştır</b>'a tıkla. Bu mesaj, WardRig henüz dijital olarak imzalanmadığı için çıkar.","lgl":"Yasal bilgiler","l1h":"Yayıncı","l1b":"Bu site, Fransa'nın 21 Haziran 2004 tarihli ve 2004-575 sayılı kanununun (LCEN) 1-1. maddesinin izin verdiği şekilde kimliğini gizli tutan bir gerçek kişi tarafından ticari olmayan amaçla yayımlanmaktadır. Kimlik bilgileri barındırma hizmetine iletilmiştir.","l2h":"Barındırma","usa":"Amerika Birleşik Devletleri","l3h":"Yazılımlar ve lisanslar","l3b":"WardRig ve bu site ücretsizdir. WardRig, LibreHardwareMonitor (MPL 2.0 lisansı) dahil özgür yazılımlar kullanır; lisansları uygulamayla birlikte verilir. Sitenin yazı tipleri Unbounded ve Figtree, SIL Open Font License ile lisanslıdır.","l4h":"Sorumluluk","l4b":"WardRig olduğu gibi sunulur. Gösterilen değerler donanımının sensörlerinden gelir ve modele göre hatalı olabilir ya da hiç görünmeyebilir. WardRig, bilgisayarındaki yerleşik korumaların yerini tutmaz."},"ja":{"feat":"機能","inst":"インストール","lang":"言語","users":"{0} 人が WardRig を使っています","h1":"PC が傷む前に、熱くなるのを見逃さない。","lead":"WardRig は CPU、グラフィックボード、ドライブのセンサーを読み取り、どこかが熱くなりすぎたらすぐに知らせます。バックグラウンドで動作し、タスクバーの隠れたアイコンからいつでも終了できます。","cta":"WardRig を無料でダウンロード","live":"ライブ","fh2":"PC を快適に保つために必要なものがすべて。","f1t":"リアルタイムの温度","f1d":"CPU、グラフィックボード、マザーボード、ドライブの温度と、ここ数時間の履歴。","f2t":"過熱アラート","f2d":"部品が設定したしきい値を超えると、ウィンドウを閉じていても Windows の通知でお知らせします。","f3t":"メンテナンスのリマインダー","f3d":"グリスの塗り直し、ほこりの掃除、保証期限。WardRig がタイミングを教えてくれます。","f4t":"負荷テスト","f4d":"数分間 PC をフル稼働させて、冷却が追いつくか確認できます。","ch2":"WardRig コミュニティに参加","cp":"質問、不具合の報告、アイデアの提案、最新情報をいち早くチェック。","cbtn":"Discord に参加","ih2":"WardRig をインストールして、PC を過熱から守ろう。","ip":"乾いたグリス、ほこりだらけのファン、重いゲーム。それだけで温度は気づかないうちに上がります。WardRig があなたの代わりに見張り、ハードウェアが傷む前に知らせます。","p1":"無料、アカウント不要","p2":"Windows 10 / 11 対応","p3":"15 言語に対応","s1":"ダウンロードが終わったら <b>WardRig-Setup.exe</b> を実行します。","s2":"<b>センサードライバー</b>のインストールはチェックしたままにしてください。CPU の温度を読み取るのに必要です。","s3":"インストール済みの場合、インストーラーが <b>WardRig を更新</b>し、データはそのまま残ります。","foot":"アカウント不要。データはあなたの PC に保存されます。","title":"WardRig：PC の健康状態を見守る","desc":"WardRig は PC の温度を表示し、過熱を知らせ、メンテナンスを思い出させます。無料、Windows 用。","a:Tout fonctionne":"すべて正常","a:Vue d'ensemble":"概要","a:Historique":"履歴","a:Alertes":"アラート","a:Santé":"ヘルス","a:Entretien":"メンテナンス","a:Processeur":"CPU","a:Carte graphique":"グラフィックボード","a:Stockage":"ストレージ","a:TEMP":"温度","a:CHARGE":"負荷","a:Langue":"言語","demo":"サンプルデータ","democap":"アプリのプレビューです。表示されている値はサンプルで、あなたの PC のものではありません。","pvl":"プライバシー","pvt":"プライバシー","pvi":"WardRig は、あなたのデータがあなたの手元に残るように作られています。","p1h":"アプリについて","p1b":"アカウント不要、広告なし、利用統計の収集なし。温度、履歴、設定、背景画像はあなたの PC の %AppData%\\WardRig フォルダーにのみ保存されます。すべて消去するには、WardRig をアンインストールしてこのフォルダーを削除してください。","p2h":"インターネット接続","p2b":"アプリが接続するのは、新しいバージョンの確認（このサイト）と、希望した場合に GitHub からセンサードライバー PawnIO をダウンロードするときだけです。PC のデータは送信されません。通常の接続と同様に、ホスティング事業者には IP アドレスが見えます。","p3h":"このサイトについて","p3b":"このサイトは GitHub Pages でホストされており、IP アドレスなどの技術データが記録されます（GitHub のプライバシーステートメントを参照）。利用者数は GitHub から取得しています。選んだ言語はブラウザーに保存されます。Cookie や広告トラッカーは使用していません。","p4h":"お問い合わせ","p4b":"データに関するご質問は、WardRig の Discord サーバーでお知らせください。","pvc":"閉じる","ss":"「Windows によって PC が保護されました」と表示された場合は、<b>詳細情報</b>をクリックしてから<b>実行</b>をクリックしてください。WardRig にまだデジタル署名がないため、このメッセージが表示されます。","lgl":"法的情報","l1h":"運営者","l1b":"本サイトは、フランスの 2004 年 6 月 21 日付法律第 2004-575 号（LCEN）第 1-1 条で認められているとおり、匿名を維持する個人が非営利で運営しています。本人確認情報はホスティング事業者に提供済みです。","l2h":"ホスティング","usa":"アメリカ合衆国","l3h":"ソフトウェアとライセンス","l3b":"WardRig と本サイトは無料です。WardRig は LibreHardwareMonitor（MPL 2.0 ライセンス）などのフリーソフトウェアを使用しており、各ライセンスはアプリに同梱されています。サイトのフォント Unbounded と Figtree は SIL Open Font License で提供されています。","l4h":"免責事項","l4b":"WardRig は現状のまま提供されます。表示される値はハードウェアのセンサーから取得したもので、機種によっては不正確だったり表示されなかったりします。WardRig は PC に組み込まれた保護機能の代わりにはなりません。"},"ko":{"feat":"기능","inst":"설치","lang":"언어","users":"{0}명이 WardRig를 사용 중","h1":"PC가 망가지기 전에 뜨거워지는 걸 확인하세요.","lead":"WardRig는 프로세서, 그래픽 카드, 드라이브의 센서를 읽고 무언가 너무 뜨거워지면 바로 알려 줍니다. 백그라운드에서 작동하며, 작업 표시줄의 숨겨진 아이콘에서 언제든 종료할 수 있습니다.","cta":"WardRig 무료 다운로드","live":"실시간","fh2":"PC를 좋은 상태로 유지하는 데 필요한 모든 것.","f1t":"실시간 온도","f1d":"프로세서, 그래픽 카드, 메인보드, 드라이브와 최근 몇 시간의 기록.","f2t":"과열 알림","f2d":"부품이 설정한 한도를 넘으면 창을 닫아 두어도 Windows 알림으로 알려 줍니다.","f3t":"관리 알림","f3d":"서멀 페이스트, 먼지 청소, 보증 만료까지. WardRig가 챙길 때를 알려 줍니다.","f4t":"스트레스 테스트","f4d":"몇 분 동안 PC를 최대로 돌려 쿨링이 버티는지 확인하세요.","ch2":"WardRig 커뮤니티에 참여하세요","cp":"질문하고, 버그를 제보하고, 아이디어를 제안하고, 새 소식을 누구보다 먼저 받아 보세요.","cbtn":"Discord 참여하기","ih2":"WardRig를 설치하고 PC를 과열로부터 지키세요.","ip":"굳은 서멀 페이스트, 먼지 낀 팬, 무거운 게임만으로도 온도는 모르는 사이에 올라갑니다. WardRig가 대신 지켜보고 하드웨어가 손상되기 전에 알려 줍니다.","p1":"무료, 계정 필요 없음","p2":"Windows 10 및 11용","p3":"15개 언어 지원","s1":"다운로드가 끝나면 <b>WardRig-Setup.exe</b>를 실행하세요.","s2":"<b>센서 드라이버</b> 설치는 선택된 상태로 두세요. 프로세서 온도를 읽는 데 필요합니다.","s3":"이미 설치했나요? 설치 프로그램이 <b>WardRig를 업데이트</b>하고 데이터는 그대로 유지합니다.","foot":"계정 없음, 데이터는 내 PC에만 저장됩니다.","title":"WardRig: PC 건강 상태를 지켜보세요","desc":"WardRig는 PC 온도를 보여 주고, 과열되면 알려 주며, 관리 시기를 챙겨 줍니다. 무료, Windows용.","a:Tout fonctionne":"모두 정상","a:Vue d'ensemble":"개요","a:Historique":"기록","a:Alertes":"알림","a:Santé":"건강","a:Entretien":"유지 관리","a:Processeur":"프로세서","a:Carte graphique":"그래픽 카드","a:Stockage":"저장 장치","a:TEMP":"온도","a:CHARGE":"사용률","a:Langue":"언어","demo":"예시 데이터","democap":"앱 미리 보기입니다. 표시된 값은 예시이며 내 PC의 값이 아닙니다.","pvl":"개인정보 보호","pvt":"개인정보 보호","pvi":"WardRig는 데이터가 내 PC에만 남도록 만들어졌습니다.","p1h":"앱","p1b":"계정도, 광고도, 사용 통계 수집도 없습니다. 온도, 기록, 설정, 배경 이미지는 내 PC의 %AppData%\\WardRig 폴더에만 저장됩니다. 모두 지우려면 WardRig를 제거한 뒤 이 폴더를 삭제하세요.","p2h":"인터넷 연결","p2b":"앱은 새 버전이 있는지 확인할 때(이 사이트)와, 원할 경우 GitHub에서 센서 드라이버 PawnIO를 내려받을 때만 연결합니다. PC의 데이터는 전송되지 않습니다. 다른 연결과 마찬가지로 호스팅 업체는 IP 주소를 볼 수 있습니다.","p3h":"이 사이트","p3b":"이 사이트는 GitHub Pages에서 호스팅되며, GitHub는 IP 주소 같은 기술 데이터를 기록합니다(GitHub 개인정보 처리방침 참고). 사용자 수는 GitHub에서 가져옵니다. 선택한 언어는 브라우저에 저장됩니다. 쿠키나 광고 추적기는 없습니다.","p4h":"문의","p4b":"데이터에 관한 질문은 WardRig Discord 서버로 남겨 주세요.","pvc":"닫기","ss":"Windows에 “Windows의 PC 보호” 창이 뜨면 <b>추가 정보</b>를 누른 다음 <b>실행</b>을 누르세요. WardRig에 아직 디지털 서명이 없어서 나타나는 메시지입니다.","lgl":"법적 고지","l1h":"운영자","l1b":"이 사이트는 프랑스 2004년 6월 21일 법률 제2004-575호(LCEN) 제1-1조가 허용하는 바에 따라 익명을 유지하는 개인이 비영리로 운영합니다. 운영자의 신원 정보는 호스팅 업체에 제공되었습니다.","l2h":"호스팅","usa":"미국","l3h":"소프트웨어 및 라이선스","l3b":"WardRig와 이 사이트는 무료입니다. WardRig는 LibreHardwareMonitor(MPL 2.0 라이선스) 등 자유 소프트웨어를 사용하며, 각 라이선스는 앱과 함께 제공됩니다. 사이트 글꼴 Unbounded와 Figtree는 SIL Open Font License를 따릅니다.","l4h":"책임","l4b":"WardRig는 있는 그대로 제공됩니다. 표시되는 값은 하드웨어 센서에서 가져온 것으로, 모델에 따라 부정확하거나 표시되지 않을 수 있습니다. WardRig는 PC에 내장된 보호 기능을 대신하지 않습니다."},"zh-CN":{"feat":"功能","inst":"安装","lang":"语言","users":"{0} 位用户正在使用 WardRig","h1":"在电脑受损之前，看清它在发热。","lead":"WardRig 读取处理器、显卡和硬盘的传感器，一旦有部件过热就立即提醒你。它在后台运行，你可以随时从任务栏的隐藏图标中退出。","cta":"免费下载 WardRig","live":"实时","fh2":"让电脑保持良好状态所需的一切。","f1t":"实时温度","f1d":"处理器、显卡、主板和硬盘，并附带最近几小时的历史记录。","f2t":"过热警报","f2d":"部件一超过你设定的阈值就发出 Windows 通知，即使窗口已关闭。","f3t":"维护提醒","f3d":"硅脂、除尘、保修到期：WardRig 会告诉你什么时候该处理。","f4t":"压力测试","f4d":"让电脑满载运行几分钟，检查散热是否扛得住。","ch2":"加入 WardRig 社区","cp":"提问、反馈 bug、提出建议，抢先了解最新动态。","cbtn":"加入 Discord","ih2":"安装 WardRig，保护电脑免受过热之害。","ip":"干掉的硅脂、积灰的风扇或一款吃配置的游戏，就足以让温度在不知不觉中升高。WardRig 替你盯着这一切，在硬件受损之前提醒你。","p1":"免费，无需账号","p2":"适用于 Windows 10 和 11","p3":"支持 15 种语言","s1":"下载完成后运行 <b>WardRig-Setup.exe</b>。","s2":"保持勾选<b>传感器驱动</b>的安装：它用于读取处理器温度。","s3":"已经安装？安装程序会<b>更新 WardRig</b>并保留你的数据。","foot":"无需账号，你的数据只保存在你的电脑上。","title":"WardRig：守护你的电脑健康","desc":"WardRig 显示电脑温度，过热时提醒你，并提示你做好维护。免费，适用于 Windows。","a:Tout fonctionne":"一切正常","a:Vue d'ensemble":"总览","a:Historique":"历史","a:Alertes":"警报","a:Santé":"健康","a:Entretien":"维护","a:Processeur":"处理器","a:Carte graphique":"显卡","a:Stockage":"存储","a:TEMP":"温度","a:CHARGE":"负载","a:Langue":"语言","demo":"示例数据","democap":"应用预览。显示的数值仅为示例，并非你电脑的数据。","pvl":"隐私","pvt":"隐私","pvi":"WardRig 的设计初衷，就是让你的数据留在你自己手里。","p1h":"应用","p1b":"无需账号，没有广告，不收集使用统计。温度、历史记录、设置和背景图片只保存在你的电脑上，位于 %AppData%\\WardRig 文件夹。要删除全部数据，请卸载 WardRig 并删除该文件夹。","p2h":"联网","p2b":"应用只在检查新版本（本网站）时联网，以及在你同意时从 GitHub 下载传感器驱动 PawnIO。不会发送你电脑上的任何数据。与任何联网一样，托管方能看到你的 IP 地址。","p3h":"本网站","p3b":"本网站托管在 GitHub Pages，GitHub 会记录 IP 地址等技术数据（参见 GitHub 隐私声明）。用户数量从 GitHub 获取。你选择的语言保存在浏览器中。不使用 Cookie，也没有广告追踪。","p4h":"联系","p4b":"如对你的数据有任何疑问，请在 WardRig 的 Discord 服务器上联系我们。","pvc":"关闭","ss":"如果 Windows 显示“Windows 已保护你的电脑”，请点击<b>更多信息</b>，然后点击<b>仍要运行</b>。出现此提示是因为 WardRig 还没有数字签名。","lgl":"法律声明","l1h":"发布者","l1b":"本网站由一位保持匿名的个人以非职业方式发布，这符合法国 2004 年 6 月 21 日第 2004-575 号法律（LCEN）第 1-1 条的规定。其身份信息已提供给托管方。","l2h":"托管方","usa":"美国","l3h":"软件与许可","l3b":"WardRig 和本网站均免费。WardRig 使用了包括 LibreHardwareMonitor（MPL 2.0 许可）在内的自由软件，相关许可随应用一同提供。网站字体 Unbounded 和 Figtree 采用 SIL Open Font License 许可。","l4h":"责任","l4b":"WardRig 按“现状”提供。显示的数值来自你硬件的传感器，因型号不同可能不准确或无法显示。WardRig 不能替代电脑自带的保护机制。"},"zh-TW":{"feat":"功能","inst":"安裝","lang":"語言","users":"{0} 位使用者正在使用 WardRig","h1":"在電腦受損之前，看清它正在發熱。","lead":"WardRig 讀取處理器、顯示卡和硬碟的感測器，一旦有元件過熱就立即提醒你。它在背景執行，你可以隨時從工作列的隱藏圖示中結束它。","cta":"免費下載 WardRig","live":"即時","fh2":"讓電腦保持良好狀態所需的一切。","f1t":"即時溫度","f1d":"處理器、顯示卡、主機板和硬碟，並附上最近幾小時的歷史紀錄。","f2t":"過熱警示","f2d":"元件一超過你設定的門檻就發出 Windows 通知，即使視窗已關閉。","f3t":"維護提醒","f3d":"散熱膏、除塵、保固到期：WardRig 會告訴你什麼時候該處理。","f4t":"壓力測試","f4d":"讓電腦全速運轉幾分鐘，檢查散熱是否撐得住。","ch2":"加入 WardRig 社群","cp":"提問、回報錯誤、提出建議，搶先掌握最新消息。","cbtn":"加入 Discord","ih2":"安裝 WardRig，保護電腦免於過熱。","ip":"乾掉的散熱膏、積灰的風扇或一款吃效能的遊戲，就足以讓溫度在不知不覺中升高。WardRig 替你留意這一切，在硬體受損之前提醒你。","p1":"免費，無需帳號","p2":"適用於 Windows 10 和 11","p3":"支援 15 種語言","s1":"下載完成後執行 <b>WardRig-Setup.exe</b>。","s2":"請保持勾選<b>感測器驅動程式</b>的安裝：它用來讀取處理器溫度。","s3":"已經安裝？安裝程式會<b>更新 WardRig</b>並保留你的資料。","foot":"無需帳號，你的資料只保存在你的電腦上。","title":"WardRig：守護你的電腦健康","desc":"WardRig 顯示電腦溫度，過熱時提醒你，並提示你做好維護。免費，適用於 Windows。","a:Tout fonctionne":"一切正常","a:Vue d'ensemble":"總覽","a:Historique":"歷史","a:Alertes":"警示","a:Santé":"健康","a:Entretien":"維護","a:Processeur":"處理器","a:Carte graphique":"顯示卡","a:Stockage":"儲存裝置","a:TEMP":"溫度","a:CHARGE":"負載","a:Langue":"語言","demo":"範例資料","democap":"應用程式預覽。顯示的數值僅為範例，並非你電腦的資料。","pvl":"隱私","pvt":"隱私","pvi":"WardRig 的設計，就是讓你的資料留在你自己手上。","p1h":"應用程式","p1b":"無需帳號，沒有廣告，不收集使用統計。溫度、歷史紀錄、設定和背景圖片只儲存在你的電腦上，位於 %AppData%\\WardRig 資料夾。要刪除全部資料，請解除安裝 WardRig 並刪除該資料夾。","p2h":"網路連線","p2b":"應用程式只在檢查新版本（本網站）時連線，以及在你同意時從 GitHub 下載感測器驅動程式 PawnIO。不會傳送你電腦上的任何資料。與任何連線一樣，託管方能看到你的 IP 位址。","p3h":"本網站","p3b":"本網站託管在 GitHub Pages，GitHub 會記錄 IP 位址等技術資料（請參閱 GitHub 隱私權聲明）。使用者人數取自 GitHub。你選擇的語言儲存在瀏覽器中。不使用 Cookie，也沒有廣告追蹤。","p4h":"聯絡","p4b":"如對你的資料有任何疑問，請在 WardRig 的 Discord 伺服器上聯絡我們。","pvc":"關閉","ss":"如果 Windows 顯示「Windows 已保護您的電腦」，請點選<b>其他資訊</b>，再點選<b>仍要執行</b>。出現此訊息是因為 WardRig 尚未進行數位簽章。","lgl":"法律聲明","l1h":"發布者","l1b":"本網站由一位保持匿名的個人以非職業方式發布，符合法國 2004 年 6 月 21 日第 2004-575 號法律（LCEN）第 1-1 條之規定。其身分資料已提供給託管方。","l2h":"託管方","usa":"美國","l3h":"軟體與授權","l3b":"WardRig 和本網站皆為免費。WardRig 使用了包含 LibreHardwareMonitor（MPL 2.0 授權）在內的自由軟體，相關授權隨應用程式一併提供。網站字型 Unbounded 和 Figtree 採用 SIL Open Font License 授權。","l4h":"責任","l4b":"WardRig 依「現狀」提供。顯示的數值來自你硬體的感測器，依型號不同可能不準確或無法顯示。WardRig 不能取代電腦內建的保護機制。"},"ar":{"feat":"الميزات","inst":"التثبيت","lang":"اللغة","users":"{0} مستخدم يستخدمون WardRig","h1":"شاهد حاسوبك يسخن قبل أن يتضرر.","lead":"يقرأ WardRig مستشعرات المعالج وبطاقة الرسومات والأقراص، وينبّهك فور ارتفاع حرارة أي شيء أكثر من اللازم. يعمل في الخلفية، ويمكنك إغلاقه في أي وقت من الرموز المخفية في شريط المهام.","cta":"نزّل WardRig مجانًا","live":"مباشر","fh2":"كل ما تحتاجه لإبقاء حاسوبك في حالة جيدة.","f1t":"درجات الحرارة مباشرة","f1d":"المعالج وبطاقة الرسومات واللوحة الأم والأقراص، مع سجل الساعات الأخيرة.","f2t":"تنبيهات ارتفاع الحرارة","f2d":"إشعار من Windows فور تجاوز أي مكوّن الحد الذي حددته، حتى عند إغلاق النافذة.","f3t":"تذكيرات الصيانة","f3d":"المعجون الحراري، وإزالة الغبار، وانتهاء الضمان: يخبرك WardRig متى يحين الوقت.","f4t":"اختبار الإجهاد","f4d":"شغّل حاسوبك بأقصى طاقته لبضع دقائق لتتأكد من أن التبريد يصمد.","ch2":"انضم إلى مجتمع WardRig","cp":"اطرح أسئلتك، وأبلغ عن الأخطاء، واقترح أفكارًا، وتعرّف على الجديد قبل الجميع.","cbtn":"انضم إلى Discord","ih2":"ثبّت WardRig واحمِ حاسوبك من ارتفاع الحرارة.","ip":"معجون حراري جاف أو مروحة مليئة بالغبار أو لعبة ثقيلة تكفي لرفع الحرارة دون أن تلاحظ. يراقب WardRig كل ذلك نيابةً عنك وينبّهك قبل أن يتضرر جهازك.","p1":"مجاني، بلا حساب","p2":"لنظامَي Windows 10 و11","p3":"متوفر بـ15 لغة","s1":"شغّل <b>WardRig-Setup.exe</b> بعد انتهاء التنزيل.","s2":"اترك خيار تثبيت <b>برنامج تشغيل المستشعرات</b> محددًا: فهو يتيح قراءة حرارة المعالج.","s3":"مثبّت مسبقًا؟ يقوم برنامج التثبيت <b>بتحديث WardRig</b> مع الاحتفاظ ببياناتك.","foot":"بلا حساب، وتبقى بياناتك على حاسوبك.","title":"WardRig: راقب صحة حاسوبك","desc":"يعرض WardRig درجات حرارة حاسوبك، وينبّهك عند ارتفاعها، ويذكّرك بالصيانة. مجاني لنظام Windows.","a:Tout fonctionne":"كل شيء يعمل","a:Vue d'ensemble":"نظرة عامة","a:Historique":"السجل","a:Alertes":"التنبيهات","a:Santé":"الصحة","a:Entretien":"الصيانة","a:Processeur":"المعالج","a:Carte graphique":"بطاقة الرسومات","a:Stockage":"التخزين","a:TEMP":"حرارة","a:CHARGE":"حمل","a:Langue":"اللغة","demo":"بيانات توضيحية","democap":"معاينة للتطبيق. القيم المعروضة أمثلة وليست قيم حاسوبك.","pvl":"الخصوصية","pvt":"الخصوصية","pvi":"صُمّم WardRig لتبقى بياناتك عندك.","p1h":"التطبيق","p1b":"بلا حساب، بلا إعلانات، بلا إحصاءات استخدام. تُحفظ درجات الحرارة والسجل والإعدادات وصورة الخلفية على حاسوبك فقط، في المجلد %AppData%\\WardRig. لحذف كل شيء، أزل تثبيت WardRig ثم احذف هذا المجلد.","p2h":"الاتصال بالإنترنت","p2b":"لا يتصل التطبيق إلا للتحقق من وجود إصدار جديد (على هذا الموقع)، ولتنزيل برنامج تشغيل المستشعرات PawnIO من GitHub إذا طلبت ذلك. لا تُرسل أي بيانات من حاسوبك. وكما في أي اتصال، يرى مزوّد الاستضافة عنوان IP الخاص بك.","p3h":"هذا الموقع","p3b":"يُستضاف هذا الموقع على GitHub Pages الذي يسجّل بيانات تقنية مثل عنوان IP (راجع بيان الخصوصية لدى GitHub). يُطلب عدد المستخدمين من GitHub. تُحفظ اللغة التي تختارها في متصفحك. لا ملفات تعريف ارتباط ولا أدوات تتبّع إعلانية.","p4h":"التواصل","p4b":"لأي سؤال عن بياناتك، راسلنا على خادم Discord الخاص بـ WardRig.","pvc":"إغلاق","ss":"إذا عرض Windows رسالة «قام Windows بحماية الكمبيوتر»، فانقر على <b>مزيد من المعلومات</b> ثم <b>تشغيل على أي حال</b>. تظهر هذه الرسالة لأن WardRig لم يُوقَّع رقميًا بعد.","lgl":"الإشعار القانوني","l1h":"الناشر","l1b":"يُنشر هذا الموقع بصفة غير مهنية من قِبل شخص طبيعي يحافظ على عدم الكشف عن هويته، كما تسمح المادة 1-1 من القانون الفرنسي رقم 2004-575 المؤرخ 21 يونيو 2004 (LCEN). وقد أُبلغت بيانات هويته إلى مزوّد الاستضافة.","l2h":"الاستضافة","usa":"الولايات المتحدة","l3h":"البرامج والتراخيص","l3b":"WardRig وهذا الموقع مجانيان. يستخدم WardRig برامج حرة، منها LibreHardwareMonitor (ترخيص MPL 2.0)، وتُرفق تراخيصها مع التطبيق. خطوط الموقع Unbounded وFigtree مرخّصة بموجب SIL Open Font License.","l4h":"المسؤولية","l4b":"يُقدَّم WardRig كما هو. تأتي القيم المعروضة من مستشعرات جهازك، وقد تكون غير دقيقة أو غير متوفرة حسب الطراز. لا يغني WardRig عن وسائل الحماية المدمجة في حاسوبك."},"es-MX":{"feat":"Funciones","inst":"Instalación","lang":"Idioma","users":"{0} usuarios usan WardRig","h1":"Mira cómo se calienta tu PC antes de que sufra.","lead":"WardRig lee los sensores de tu procesador, tu tarjeta gráfica y tus discos, y te avisa en cuanto algo se calienta demasiado. Funciona en segundo plano y puedes cerrarlo cuando quieras desde los iconos ocultos de la barra de tareas.","cta":"Descargar WardRig gratis","live":"En vivo","fh2":"Todo lo que necesitas para mantener tu PC en forma.","f1t":"Temperaturas en vivo","f1d":"Procesador, tarjeta gráfica, placa base y discos, con el historial de las últimas horas.","f2t":"Alertas de sobrecalentamiento","f2d":"Una notificación de Windows en cuanto un componente supera tu límite, incluso con la ventana cerrada.","f3t":"Recordatorios de mantenimiento","f3d":"Pasta térmica, limpieza del polvo, fin de la garantía: WardRig te avisa cuándo toca.","f4t":"Prueba de estrés","f4d":"Lleva tu PC al máximo durante unos minutos para comprobar que la refrigeración aguanta.","ch2":"Únete a la comunidad de WardRig","cp":"Haz preguntas, informa de errores, propón ideas y descubre las novedades antes que nadie.","cbtn":"Unirse al Discord","ih2":"Instala WardRig y protege tu PC del sobrecalentamiento.","ip":"Una pasta térmica seca, un ventilador lleno de polvo o un juego exigente bastan para que las temperaturas suban sin que te des cuenta. WardRig lo vigila todo por ti y te avisa antes de que dañe tu equipo.","p1":"Gratis, sin cuenta","p2":"Para Windows 10 y 11","p3":"Disponible en 15 idiomas","s1":"Abre <b>WardRig-Setup.exe</b> cuando termine la descarga.","s2":"Deja marcada la instalación del <b>controlador de sensores</b>: permite leer la temperatura del procesador.","s3":"¿Ya lo tienes instalado? El instalador <b>actualiza WardRig</b> y conserva tus datos.","foot":"Sin cuenta, tus datos se quedan en tu PC.","title":"WardRig: vigila la salud de tu PC","desc":"WardRig muestra las temperaturas de tu PC, te avisa si se sobrecalienta y te recuerda el mantenimiento. Gratis, para Windows.","a:Tout fonctionne":"Todo funciona","a:Vue d'ensemble":"Resumen","a:Historique":"Historial","a:Alertes":"Alertas","a:Santé":"Salud","a:Entretien":"Mantenimiento","a:Processeur":"Procesador","a:Carte graphique":"Tarjeta gráfica","a:Stockage":"Almacenamiento","a:TEMP":"TEMP","a:CHARGE":"CARGA","a:Langue":"Idioma","demo":"Datos de ejemplo","democap":"Vista previa de la aplicación. Los valores son ejemplos, no los de tu PC.","pvl":"Privacidad","pvt":"Privacidad","pvi":"WardRig está pensado para que tus datos se queden contigo.","p1h":"La aplicación","p1b":"Sin cuenta, sin publicidad, sin estadísticas de uso. Las temperaturas, el historial, los ajustes y tu imagen de fondo se guardan solo en tu PC, en la carpeta %AppData%\\WardRig. Para borrarlo todo, desinstala WardRig y elimina esa carpeta.","p2h":"Conexiones a Internet","p2b":"La aplicación solo se conecta para comprobar si hay una nueva versión (en este sitio) y, si lo pides, para descargar el controlador de sensores PawnIO desde GitHub. No se envía ningún dato de tu PC. Como en cualquier conexión, el proveedor de alojamiento ve tu dirección IP.","p3h":"Este sitio","p3b":"Este sitio está alojado en GitHub Pages, que registra datos técnicos como tu dirección IP (consulta la declaración de privacidad de GitHub). El número de usuarios se consulta a GitHub. Tu idioma elegido se guarda en tu navegador. Sin cookies ni rastreadores publicitarios.","p4h":"Contacto","p4b":"Para cualquier pregunta sobre tus datos, escríbenos en el servidor de Discord de WardRig.","pvc":"Cerrar","ss":"Si Windows muestra «Windows protegió su PC», haz clic en <b>Más información</b> y luego en <b>Ejecutar de todas formas</b>. El mensaje aparece porque WardRig todavía no está firmado digitalmente.","lgl":"Aviso legal","l1h":"Editor","l1b":"Este sitio lo edita, a título no profesional, una persona física que mantiene su anonimato, tal como permite el artículo 1-1 de la ley francesa n.º 2004-575 del 21 de junio de 2004 (LCEN). Sus datos de identificación se han comunicado al proveedor de alojamiento.","l2h":"Alojamiento","usa":"Estados Unidos","l3h":"Software y licencias","l3b":"WardRig y este sitio son gratuitos. WardRig usa software libre, como LibreHardwareMonitor (licencia MPL 2.0); sus licencias se incluyen con la aplicación. Las fuentes del sitio, Unbounded y Figtree, tienen licencia SIL Open Font License.","l4h":"Responsabilidad","l4b":"WardRig se ofrece tal cual. Los valores mostrados proceden de los sensores de tu hardware y pueden ser imprecisos o faltar según el modelo. WardRig no sustituye las protecciones integradas en tu PC."}};
+let LANG = "fr", LOC = "fr-FR", dlCount = null;
+const t = (k) => (I18N[LANG] && I18N[LANG][k]) ?? I18N.fr[k] ?? k;
+
+function detectLang() {
+  try { const saved = localStorage.getItem("wr.site.lang"); if (saved && I18N[saved]) return saved; } catch {}
+  for (const n of navigator.languages || [navigator.language || "en"]) {
+    const exact = LANGS.find((l) => l[0].toLowerCase() === n.toLowerCase());
+    if (exact) return exact[0];
+    if (/^zh-(TW|HK|MO|Hant)/i.test(n)) return "zh-TW";
+    if (/^zh/i.test(n)) return "zh-CN";
+    if (/^es-(MX|419|AR|CO|CL|PE|US)/i.test(n)) return "es-MX";
+    if (/^pt/i.test(n)) return "pt-BR";
+    const base = LANGS.find((l) => l[0] === n.slice(0, 2).toLowerCase());
+    if (base) return base[0];
+  }
+  return "en";
+}
+
+function renderBar() {
+  if (dlCount == null) return;
+  const n = new Intl.NumberFormat(LOC).format(dlCount);
+  document.getElementById("dlbarT").innerHTML = t("users").replace("{0}", "<b>" + n + "</b>");
+}
+
+function setLang(code) {
+  const l = LANGS.find((x) => x[0] === code) || LANGS.find((x) => x[0] === "en");
+  LANG = l[0]; LOC = l[3];
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = l[2];
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.title = t("title");
+  document.querySelector('meta[name="description"]').content = t("desc");
+  renderBar();
+  document.querySelectorAll("#langList li").forEach((li) => li.setAttribute("aria-selected", li.dataset.code === LANG));
+}
+
+(() => {
+  const btn = document.getElementById("langBtn"), list = document.getElementById("langList");
+  list.innerHTML = LANGS.map(([c, name, dir]) => `<li role="option" tabindex="-1" data-code="${c}" dir="${dir}" lang="${c}">${name}</li>`).join("");
+  const open = (on) => { list.hidden = !on; btn.setAttribute("aria-expanded", on); if (on) (list.querySelector('[aria-selected="true"]') || list.firstChild).focus(); };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); open(list.hidden); });
+  list.addEventListener("click", (e) => {
+    const li = e.target.closest("li"); if (!li) return;
+    setLang(li.dataset.code);
+    try { localStorage.setItem("wr.site.lang", li.dataset.code); } catch {}
+    open(false); btn.focus();
+  });
+  list.addEventListener("keydown", (e) => {
+    const items = [...list.children], i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
+    else if (e.key === "Escape") { open(false); btn.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!list.hidden && !e.target.closest(".langsel")) open(false); });
+  setLang(detectLang());
+})();
+
+/* ---------- Discord ----------
+   Colle ici le lien d'invitation de ton serveur (ex. "https://discord.gg/abcd1234").
+   Tant qu'il est vide, le lien du menu, le bloc « Communauté » et le lien du bas restent cachés. */
+const DISCORD_URL = "https://discord.gg/7BfwdMYtgU";
+if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(DISCORD_URL)) {
+  document.querySelectorAll("[data-discord]").forEach((el) => {
+    if (el.tagName === "A") { el.href = DISCORD_URL; el.target = "_blank"; el.rel = "noopener"; }
+    el.hidden = false;
+  });
+  document.querySelectorAll("[data-discord-nav]").forEach((el) => { el.hidden = false; });
+}
+
+/* ---------- Compteur de téléchargements ----------
+   Vrai chiffre fourni par GitHub : total des téléchargements de WardRig-Setup.exe dans toutes les versions publiées.
+   Caché tant qu'il est en dessous de MIN_SHOWN. */
+(() => {
+  const MIN_SHOWN = 100;
+  const show = (n) => {
+    if (!(n >= MIN_SHOWN)) return;
+    dlCount = n;
+    renderBar();
+    document.getElementById("dlbar").hidden = false;
+  };
+  try {
+    const c = JSON.parse(sessionStorage.getItem("wr.dl") || "null");
+    if (c && Date.now() - c.t < 30 * 60e3) return show(c.n); // GitHub limite le nombre de demandes : on garde 30 min
+  } catch {}
+  fetch("https://api.github.com/repos/cypherlx/wardrig/releases?per_page=100")
+    .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+    .then((releases) => {
+      let n = 0;
+      for (const rel of releases) for (const a of rel.assets || []) if (/\.exe$/i.test(a.name)) n += a.download_count || 0;
+      try { sessionStorage.setItem("wr.dl", JSON.stringify({ n, t: Date.now() })); } catch {}
+      show(n);
+    })
+    .catch(() => {});
+})();
+
+/* ---------- Image thermique : diffusion de chaleur sur une petite grille ---------- */
+(() => {
+  const canvas = document.getElementById("heat");
+  const ctx = canvas.getContext("2d");
+  const W = 160, H = 90;
+  canvas.width = W; canvas.height = H;
+  let a = new Float32Array(W * H), b = new Float32Array(W * H);
+  const img = ctx.createImageData(W, H);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Palette « caméra thermique » : froid bleu nuit → cyan → ambre → blanc chaud
+  const stops = [[0, [7, 10, 18]], [.18, [16, 30, 62]], [.38, [28, 98, 130]], [.55, [111, 211, 226]], [.72, [242, 177, 74]], [.88, [255, 107, 74]], [1, [255, 240, 214]]];
+  const lut = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255; let k = 0;
+    while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+    const [t0, c0] = stops[k], [t1, c1] = stops[k + 1], f = (t - t0) / (t1 - t0);
+    for (let j = 0; j < 3; j++) lut[i * 3 + j] = c0[j] + (c1[j] - c0[j]) * f;
+  }
+
+  // Composants qui chauffent (positions en fraction de la grille), à droite de l'écran
+  const parts = [
+    { x: .90, y: .22, w: 16, h: 16, base: .72, amp: .3,  speed: .00042, phase: 0 },   // processeur
+    { x: .76, y: .86, w: 44, h: 9,  base: .6,  amp: .38, speed: .00027, phase: 2 },   // carte graphique
+    { x: .975, y: .55, w: 4, h: 30, base: .42, amp: .12, speed: .0006,  phase: 4 },   // mémoire
+    { x: .50, y: .70, w: 12, h: 6,  base: .4,  amp: .12, speed: .0009,  phase: 1 },   // SSD
+    { x: .62, y: .16, w: 8,  h: 8,  base: .36, amp: .1,  speed: .0007,  phase: 3 },   // chipset
+  ];
+  const mouse = { x: -1, y: -1, on: false };
+  const hero = canvas.parentElement;
+  hero.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) / r.width * W; mouse.y = (e.clientY - r.top) / r.height * H; mouse.on = true;
+  });
+  hero.addEventListener("pointerleave", () => { mouse.on = false; });
+
+  const heatAt = (cx, cy, rw, rh, v) => {
+    for (let y = Math.max(0, cy - rh | 0); y < Math.min(H, cy + rh); y++)
+      for (let x = Math.max(0, cx - rw | 0); x < Math.min(W, cx + rw); x++) {
+        // chaleur plus forte au centre du composant, plus douce sur les bords
+        const dx = (x - cx) / rw, dy = (y - cy) / rh, f = Math.max(0, 1 - (dx * dx + dy * dy) * .55);
+        const i = y * W + x, target = v * f; if (a[i] < target) a[i] += (target - a[i]) * .35;
+      }
+  };
+
+  const levels = [0, 0, 0, 0];
+  function step(t) {
+    parts.forEach((p, k) => {
+      // charge qui varie lentement, avec de petits pics comme un vrai PC
+      const load = Math.max(0, Math.sin(t * p.speed + p.phase) * .6 + Math.sin(t * p.speed * 3.7 + p.phase) * .4);
+      const v = p.base + p.amp * load;
+      levels[k] = v;
+      heatAt(p.x * W, p.y * H, p.w / 2, p.h / 2, v);
+    });
+    if (mouse.on) heatAt(mouse.x, mouse.y, 5, 5, 1);
+    // diffusion + refroidissement
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      b[i] = (a[i] * 4 + a[i - 1] + a[i + 1] + a[i - W] + a[i + W]) / 8 * .9955;
+    }
+    [a, b] = [b, a];
+  }
+  function draw() {
+    const d = img.data;
+    for (let i = 0; i < W * H; i++) {
+      const v = Math.min(255, Math.max(0, a[i] * 255 | 0)) * 3;
+      d[i * 4] = lut[v]; d[i * 4 + 1] = lut[v + 1]; d[i * 4 + 2] = lut[v + 2]; d[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // La mini fenêtre WardRig suit les mêmes chauffes que l'image
+  const rowsEl = [...document.querySelectorAll(".app .r")].map((el) => ({
+    el, k: +el.dataset.k, min: +el.dataset.min, span: +el.dataset.span, temp: el.dataset.unit === "°C",
+    b: el.querySelector("b"), v: el.querySelector(".v"), line: el.querySelector("polyline"), hist: [],
+  }));
+  function readout() {
+    const extra = mouse.on ? .25 : 0;
+    for (const r of rowsEl) {
+      const x = Math.min(1, Math.max(0, (levels[r.k] - .3) / .7 + extra));
+      const val = Math.round(r.min + r.span * x + (Math.random() - .5) * (r.temp ? 1 : 4));
+      r.b.textContent = val;
+      const lv = !r.temp ? "" : val >= 85 ? "hot" : val >= 70 ? "warm" : "ok";
+      r.v.className = "v " + lv; r.el.className = "r " + lv;
+      r.hist.push(val); if (r.hist.length > 30) r.hist.shift();
+      const lo = Math.min(...r.hist) - 2, hi = Math.max(...r.hist) + 2;
+      r.line.setAttribute("points", r.hist.map((h, i) => `${(i / 29 * 100).toFixed(1)},${(18 - (h - lo) / (hi - lo) * 16).toFixed(1)}`).join(" "));
+    }
+  }
+
+  for (let i = 0; i < 400; i++) step(i * 16); // image déjà « chaude » dès l'ouverture
+  draw();
+  for (let i = 0; i < 30; i++) { step(6400 + i * 900); readout(); } // courbes déjà remplies
+  if (reduce) return;
+  let last = 0, visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  (function loop(t) {
+    if (visible) { step(t); step(t + 8); draw(); }
+    if (t - last > 900) { last = t; readout(); }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "mandatory": true,
-  "notes": "Nouveau lien Discord.",
+  "version": "1.0",
+  "mandatory": false,
+  "notes": "First official version.",
   "page": "https://wardrig.com/"
 }
